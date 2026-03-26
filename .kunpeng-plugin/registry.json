@@ -1,0 +1,108 @@
+[
+  {
+    "runId": "run_99b7be2c",
+    "status": "awaiting_approval",
+    "mode": "peng",
+    "publishTargetKey": "local-studio",
+    "summary": "Publish action 已通过自动 gate，等待人工审批。",
+    "createdAt": "2026-03-26T04:57:18.616Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-26T04-57-18.600Z-63c38359.db",
+    "approvalStatus": "pending"
+  },
+  {
+    "runId": "run_dc6b86bd",
+    "status": "failed",
+    "mode": "roost",
+    "publishTargetKey": "local-demo",
+    "summary": "本轮 run 虽通过自动 gate，但被人工审批拒绝，对外发布被终止并归档为 failed。",
+    "createdAt": "2026-03-26T04:57:18.139Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-26T04-57-18.122Z-092a56b3.db",
+    "approvalStatus": "rejected"
+  },
+  {
+    "runId": "run_00402912",
+    "status": "completed",
+    "mode": "roost",
+    "publishTargetKey": "local-studio",
+    "summary": "本轮 run 在自动 gate 通过后获得人工批准，最终进入 Roost 并完成归档。",
+    "createdAt": "2026-03-26T04:57:17.642Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-26T04-57-17.623Z-c27db98e.db",
+    "approvalStatus": "approved"
+  },
+  {
+    "runId": "run_642e2d16",
+    "status": "awaiting_approval",
+    "mode": "peng",
+    "publishTargetKey": "local-demo",
+    "summary": "Publish action 已通过自动 gate，等待人工审批。",
+    "createdAt": "2026-03-26T04:57:16.893Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-26T04-57-16.869Z-39b796d1.db",
+    "approvalStatus": "pending"
+  },
+  {
+    "runId": "run_33576459",
+    "status": "awaiting_approval",
+    "mode": "peng",
+    "publishTargetKey": "local-demo",
+    "summary": "Publish action 已通过自动 gate，等待人工审批。",
+    "createdAt": "2026-03-25T16:21:00.787Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-25T16-21-00.758Z-e507fb9a.db",
+    "approvalStatus": "pending"
+  },
+  {
+    "runId": "run_f85808df",
+    "status": "completed",
+    "mode": "roost",
+    "publishTargetKey": "local-demo",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T15:23:57.564Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-25T15-23-57.542Z-b49cdf62.db",
+    "approvalStatus": "pending"
+  },
+  {
+    "runId": "run_080cfd81",
+    "status": "completed",
+    "mode": "roost",
+    "publishTargetKey": "local-demo",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T15:02:39.568Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-25T15-02-39.547Z-bf33d449.db",
+    "approvalStatus": "approved"
+  },
+  {
+    "runId": "run_e7948ce4",
+    "status": "completed",
+    "mode": "roost",
+    "publishTargetKey": "local-demo",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T14:49:58.952Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-25T14-49-58.932Z-70fd17e2.db"
+  },
+  {
+    "runId": "run_fe8cba1c",
+    "status": "completed",
+    "mode": "roost",
+    "publishTargetKey": "local-demo",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T14:43:07.585Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-25T14-43-07.566Z-a4837575.db"
+  },
+  {
+    "runId": "run_e9d997a0",
+    "status": "completed",
+    "mode": "roost",
+    "publishTargetKey": "local-demo",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T14:43:06.915Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-25T14-43-06.893Z-6f38b06a.db"
+  },
+  {
+    "runId": "run_c7e6a763",
+    "status": "completed",
+    "mode": "roost",
+    "publishTargetKey": "local-demo",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T14:37:50.537Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-25T14-37-50.512Z-74750e9a.db"
+  }
+]

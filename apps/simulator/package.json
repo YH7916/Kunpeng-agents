@@ -1,0 +1,17 @@
+{
+  "name": "@kunpeng/simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup src/index.ts --format esm",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "dev": "tsx src/index.ts",
+    "simulate": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@kunpeng/core": "workspace:*",
+    "@kunpeng/shared": "workspace:*"
+  }
+}

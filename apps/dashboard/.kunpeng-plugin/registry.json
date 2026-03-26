@@ -1,0 +1,18 @@
+[
+  {
+    "runId": "run_f5396a90",
+    "status": "completed",
+    "mode": "roost",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T14:34:03.266Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\apps\\dashboard\\.kunpeng-plugin\\runs\\2026-03-25T14-34-03.237Z-edea42ea.db"
+  },
+  {
+    "runId": "run_f9cc9357",
+    "status": "completed",
+    "mode": "roost",
+    "summary": "本轮 run 从 Kun 出发，经过 peng -> roost，最终用 composer 推进到 browser-assisted publish。",
+    "createdAt": "2026-03-25T14:30:06.127Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\apps\\dashboard\\.kunpeng-plugin\\runs\\2026-03-25T14-30-06.101Z-ac472b82.db"
+  }
+]

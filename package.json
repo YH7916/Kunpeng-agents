@@ -1,0 +1,21 @@
+{
+  "name": "kunpeng",
+  "private": true,
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "build": "corepack pnpm -r build",
+    "typecheck": "corepack pnpm -r typecheck",
+    "test": "corepack pnpm -r test",
+    "simulate": "corepack pnpm --filter @kunpeng/simulator simulate",
+    "dashboard": "corepack pnpm --filter @kunpeng/dashboard dev",
+    "dashboard:seed": "corepack pnpm --filter @kunpeng/dashboard seed",
+    "dashboard:demo": "corepack pnpm --filter @kunpeng/dashboard demo"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
