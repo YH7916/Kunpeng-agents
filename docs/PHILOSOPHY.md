@@ -1,108 +1,238 @@
-# Kunpeng Design Philosophy
+# Kunpeng Philosophy — 鲲鹏世界观
 
-## The Problem
+> 北冥有鱼，其名为鲲。鲲之大，不知其几千里也。化而为鸟，其名为鹏。鹏之背，不知其几千里也。
+>
+> *In the Northern Ocean there is a fish, called the Kun, many thousand li in size. It transforms into a bird, called the Peng, its back many thousand li in breadth.*
 
-Most multi-agent systems fall into two patterns:
+## The Core Metaphor
 
-1. **Role-playing teams** — Agents chat freely, context explodes, responsibility drifts
-2. **Fixed workflows** — Hardcoded coordination, can't adapt to task structure changes
+Kunpeng is not "multiple agents electing a leader."
 
-Both work, but both have fundamental limitations.
+Kunpeng is **a single organism transforming between states.**
 
-## The Insight
+---
 
-Watch a flock of birds. No permanent leader. No hardcoded formation rules. Yet they form perfect V-formations when needed, then disperse when the pressure drops.
+## The Problem with Traditional Multi-Agent Systems
 
-**The coordination emerges from local interactions and environmental pressure.**
+Most systems use one of two metaphors:
+
+1. **Office simulation** — Manager delegates to workers, hierarchy is fixed
+2. **Team collaboration** — Agents chat freely, responsibility drifts in group discussion
+
+Both are **human organizational metaphors**. They assume:
+- Coordination requires explicit communication
+- Leadership is a permanent role
+- Structure must be designed upfront
+
+**Nature shows us a different way.**
+
+## The Insight: Flocking, Not Managing
+
+Watch a flock of birds:
+- No permanent leader
+- No hardcoded formation rules
+- Yet they form perfect V-formations when wind resistance demands it
+- Then disperse when the pressure drops
+
+**The formation emerges from environmental pressure, not from planning.**
+
+This is 鲲鹏 (Kun-Peng): transformation driven by necessity, not by design.
+
+---
+
+## Three Forms, Not Three Stages
+
+### 🐟 Kun Form — 鲲态
+
+**Submerged, sensing, gathering momentum**
+
+In the Northern Ocean, the Kun swims deep. Each part of its body senses the currents independently. There is no center, no direction yet. Energy accumulates.
+
+**System state:**
+- Agents explore in parallel
+- Artifacts accumulate on the blackboard
+- Dependencies are loose
+- No critical path has emerged
+
+**This is not "planning phase."** This is distributed sensing.
+
+### 🦅 Peng Form — 鹏态
+
+**Airborne, formation, riding the wind**
+
+When the wind rises, the Kun transforms. Not by decision, but by necessity. The individual parts become a formation. A "lead wing" position emerges — not because someone was elected, but because **the dependency graph has a center now.**
+
+**System state:**
+- Tasks become tightly coupled
+- One agent naturally sits at the dependency center
+- Information compresses toward the critical path
+- The formation flies as one organism
+
+**This is not "execution phase."** This is emergent coordination under pressure.
+
+### 🏠 Roost Form — 归巢态
+
+**Settled, archived, dispersed**
+
+The wind dies. The formation dissolves. The Peng returns to rest. The memory of this flight is preserved. The organism prepares for the next transformation.
+
+**System state:**
+- Lead wing steps down
+- Run is archived for replay
+- System returns to centerless state
+- Ready for next cycle
+
+**This is not "completion phase."** This is natural dissolution.
+
+---
+
+## Lead Wing Is Not Leader
+
+Traditional systems:
+```
+Manager Agent (permanent)
+    ↓
+Worker Agent 1
+Worker Agent 2
+Worker Agent 3
+```
+
+This is **office hierarchy**. The manager is always the manager.
+
+Kunpeng:
+```
+    Agent A
+   /   |   \
+Agent B  Agent C  Agent D
+   \   |   /
+    Agent E (becomes lead wing because it's at the dependency center)
+```
+
+**Lead wing is not a role. It's a position in the formation.**
+
+When the dependency graph changes, the lead wing naturally shifts. No voting. No handoff protocol. Just physics.
+
+---
+
+## Transformation Triggers
+
+**Kun → Peng** (pressure rises):
+- Rework pressure (spec rejected, must converge)
+- External action window opens (publish deadline)
+- Dependency density crosses threshold (artifacts tightly coupled)
+- Cross-agent handoffs increase (information converging)
+
+**Peng → Roost** (pressure drops):
+- Publish completed
+- Archive artifact generated
+- Task cycle complete
+
+These are not "state machine rules." These are **environmental pressures** that force transformation.
+
+---
 
 ## Core Principles
 
-### 1. Artifacts Over Chat
+### 1. Artifacts Flow, Agents Don't Chat
 
 **Traditional:**
 ```
 Agent A → Agent B: "Can you research X?"
 Agent B → Agent A: "Sure, here's what I found..."
-Agent A → Agent C: "Based on B's research..."
 ```
+
+Chat history explodes. Responsibility drifts.
 
 **Kunpeng:**
 ```
-Scout → [idea artifact] → Blackboard
+Scout → [idea] → Blackboard
 Composer reads [idea] → produces [brief] → Blackboard
 Critic reads [brief] → produces [critique] → Blackboard
 ```
 
-No chat history. Only structured artifacts with clear lineage.
+No conversation. Only structured artifacts with clear lineage.
 
-### 2. Emergent Leadership
+### 2. Formation Over Hierarchy
 
-**Traditional:**
-- Manager agent always coordinates
-- Or: Round-robin handoffs
-- Or: Fixed workflow graph
+The lead wing is not "in charge." The lead wing is **where the dependency graph naturally centers.**
 
-**Kunpeng:**
-- Leadership emerges when task pressure rises
-- Based on: dependency centrality, rework pressure, external actions
-- Lead wing steps down when pressure drops
+When dependencies shift, the lead wing shifts. Automatically. No handoff protocol needed.
 
-### 3. Three States, Not Infinite
+### 3. Pressure Drives Form
 
-**Traditional:**
-- Agents can be in any state
-- Hard to reason about system behavior
+Kun → Peng is not a "decision." It's a response to environmental pressure.
 
-**Kunpeng:**
-- Only three modes: Kun (explore) → Peng (converge) → Roost (complete)
-- Clear transitions based on measurable signals
-- System behavior is predictable and explainable
+Just as water becomes ice at 0°C, the system enters Peng form when dependency density crosses threshold.
 
-## When to Use Kunpeng
+---
 
-✅ **Good fit:**
-- Tasks with variable coordination needs
-- Need to explain why decisions were made
-- Want visual replay of agent behavior
-- Artifact-centric workflows (specs, drafts, reviews)
+## Why This Metaphor Matters
 
-❌ **Not a good fit:**
-- Simple linear workflows (use LangGraph)
-- Need real-time conversation (use Swarm)
-- Agents need long-term memory across runs
-- Require complex branching logic
+If we just "elect a leader," this is LangGraph with voting.
 
-## Design Trade-offs
+If we model **transformation driven by pressure**, this is:
+- System itself is changing, not just "who's in charge"
+- Lead wing is part of the form, not the cause of the form
+- Coordination emerges from structure, not from commands
 
-### We chose: Explainability over autonomy
-Every mode transition, every lead change is based on measurable signals. You can always answer "why did this happen?"
+This is 逍遥游 (Free and Easy Wandering):
+- Transformation is not choice, it's nature
+- The Peng doesn't "decide" to fly south — the wind rises, so it flies
+- Freedom comes from following necessity, not from controlling it
 
-### We chose: Structure over flexibility
-Only predefined artifact types. Only three modes. This limits what you can do, but makes the system understandable.
+---
 
-### We chose: Visualization over speed
-Every decision is logged for replay. This adds overhead, but makes the system observable.
+## Design Implications
 
-## Inspiration
+1. **No permanent Manager Agent**
+   All agents are equal individuals. Lead wing is temporary state.
 
-- **Boids algorithm** — Flocking from simple rules
-- **Blackboard architecture** — Shared knowledge space
-- **Actor model** — Isolated, message-driven execution
-- **Zhuangzi's 逍遥游** — Freedom through natural transformation
+2. **No fixed workflow**
+   Artifact flow emerges from dependencies, not from predefined graphs.
 
-## Not Goals
+3. **No voting or election**
+   Lead wing is pushed to that position by dependency centrality. Physics, not democracy.
 
-- ❌ General-purpose agent framework
-- ❌ Fully autonomous "AI company"
-- ❌ Unlimited agent-to-agent communication
-- ❌ Replace human judgment
+4. **Transformation must be visible**
+   Users should see "system entering Peng form"
+   Users should see "why this agent became lead wing"
+   Users should replay the entire transformation
+
+---
 
 ## Success Criteria
 
-A successful Kunpeng run should:
-1. Show clear mode transitions (Kun → Peng → Roost)
-2. Explain why lead wing emerged and stepped down
-3. Produce traceable artifact lineage
-4. Be replayable with full context
+A successful Kunpeng run should show:
 
-If you can't explain why something happened, the system failed.
+1. **Clear transformation** — Kun → Peng → Roost with visible triggers
+2. **Explainable lead wing** — Why this agent? Why now? Why did it step down?
+3. **Traceable artifact lineage** — Every artifact's origin and dependencies
+4. **Replayable evolution** — Watch the entire transformation unfold again
+
+If you can't explain why the system transformed, it failed.
+
+---
+
+## What Kunpeng Is Not
+
+- ❌ Not a general-purpose agent framework
+- ❌ Not an "AI company simulator"
+- ❌ Not unlimited agent-to-agent chat
+- ❌ Not trying to replace human judgment
+
+Kunpeng is a **coordination kernel** that makes multi-agent transformation visible and explainable.
+
+---
+
+## Inspiration
+
+- **Boids algorithm** — Complex flocking from simple local rules
+- **Blackboard architecture** — Shared knowledge space, no direct messaging
+- **Actor model** — Isolated execution, message-driven coordination
+- **庄子《逍遥游》** — Transformation as natural response to environment, not as deliberate choice
+
+The Kun doesn't "want" to become Peng. The pressure makes it inevitable.
+
+The system doesn't "choose" a leader. The dependency graph makes one position central.
+
+This is 逍遥 (free and easy) — freedom through alignment with natural forces, not through control.

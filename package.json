@@ -19,9 +19,6 @@
     "typecheck": "corepack pnpm -r typecheck",
     "test": "corepack pnpm -r test",
     "simulate": "corepack pnpm --filter @kunpeng/simulator simulate",
-    "dashboard": "corepack pnpm --filter @kunpeng/dashboard dev",
-    "dashboard:seed": "corepack pnpm --filter @kunpeng/dashboard seed",
-    "dashboard:demo": "corepack pnpm --filter @kunpeng/dashboard demo",
     "quickstart": "corepack pnpm --filter @kunpeng/simulator quickstart"
   },
   "devDependencies": {
