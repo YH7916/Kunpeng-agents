@@ -6,22 +6,19 @@
 
 [🎬 Demo Coming Soon]
 
+---
+
+## Why Different?
+
 Unlike traditional frameworks with hardcoded workflows, Kunpeng lets agents self-organize based on artifact dependencies and task pressure.
 
-## Quick Comparison
-
 | Framework | Coordination | Artifact-First | Emergent Leadership | Visual Replay |
-|-----------|--------------|----------------|---------------------|---------------|
+|-----------|:------------:|:--------------:|:-------------------:|:-------------:|
 | LangGraph | Fixed graph | ❌ | ❌ | ❌ |
 | Swarm | Handoff rules | ❌ | ❌ | ❌ |
 | **Kunpeng** | **Emergent** | **✅** | **✅** | **✅** |
 
-## Core Idea
-
-`Kunpeng` 是一个可视化多 Agent 编排系统，灵感来自鸟群协同：
-
-- **不让 Agent 闲聊，让工件流动** — 以结构化工件流代替自由对话
-- **不把中枢写死，让中枢涌现** — 协调权基于任务压力动态产生
+---
 
 ## Quick Start
 
@@ -34,6 +31,75 @@ corepack pnpm dashboard:demo
 
 # Open http://localhost:3000 to see the flock in action
 ```
+
+---
+
+## Core Philosophy
+
+**不让 Agent 闲聊，让工件流动**
+Structured artifact flow replaces free-form chat
+
+**不把中枢写死，让中枢涌现**
+Coordination emerges from task pressure, not hardcoded hierarchy
+
+---
+
+## How It Works
+
+### Traditional Approach (LangGraph/Swarm)
+
+```python
+# Hardcoded coordination
+workflow = StateGraph()
+workflow.add_node("researcher", research)
+workflow.add_node("writer", write)
+workflow.add_edge("researcher", "writer")  # Fixed flow
+```
+
+### Kunpeng Approach
+
+```typescript
+// Leadership emerges from task pressure
+const engine = new KunpengEngine({
+  agents: [Scout, Composer, Critic, Envoy],
+  // No hardcoded edges - coordination emerges
+})
+
+await engine.run({ idea: "..." })
+// System automatically decides who leads based on:
+// - Artifact dependencies
+// - Rework pressure
+// - External actions needed
+```
+
+---
+
+## Three States of Coordination
+
+### 🐟 Kun Mode — Exploration
+*Distributed, sensing, gathering momentum*
+
+- Agents explore independently
+- Weak coordination
+- Context accumulates on blackboard
+
+### 🦅 Peng Mode — Formation
+*Converging, leading, riding the wind*
+
+- Tasks become tightly coupled
+- Lead wing emerges temporarily
+- Information compresses to critical path
+
+### 🏠 Roost Mode — Completion
+*Settling, archiving, dispersing*
+
+- Lead wing steps down
+- Run archived for replay
+- System resets for next cycle
+
+> 💡 **Deep dive:** Read the [Design Philosophy](./docs/PHILOSOPHY.md) to understand the "why" behind these choices.
+
+---
 
 ## Why Kunpeng
 

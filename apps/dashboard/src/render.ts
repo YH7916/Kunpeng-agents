@@ -54,7 +54,8 @@ class FlockCanvas {
       vx: (Math.random() - 0.5) * 2,
       vy: (Math.random() - 0.5) * 2,
       isLead: false,
-      agentId
+      agentId,
+      trail: []
     };
   }
 
@@ -96,13 +97,31 @@ class FlockCanvas {
       if (boid.x > this.canvas.width) boid.x = 0;
       if (boid.y < 0) boid.y = this.canvas.height;
       if (boid.y > this.canvas.height) boid.y = 0;
+
+      boid.trail.push({ x: boid.x, y: boid.y });
+      if (boid.trail.length > 15) boid.trail.shift();
     }
   }
 
   draw() {
     const { mode } = this.state;
-    this.ctx.fillStyle = '#0a0a0a';
+    this.ctx.fillStyle = 'rgba(10, 10, 10, 0.15)';
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    for (const boid of this.boids) {
+      if (boid.trail.length > 1) {
+        for (let i = 0; i < boid.trail.length - 1; i++) {
+          const alpha = (i / boid.trail.length) * 0.3;
+          this.ctx.strokeStyle = boid.isLead ? \`rgba(251, 191, 36, \${alpha})\` :
+            mode === 'Peng' ? \`rgba(96, 165, 250, \${alpha})\` : \`rgba(110, 231, 183, \${alpha})\`;
+          this.ctx.lineWidth = 1.5;
+          this.ctx.beginPath();
+          this.ctx.moveTo(boid.trail[i].x, boid.trail[i].y);
+          this.ctx.lineTo(boid.trail[i + 1].x, boid.trail[i + 1].y);
+          this.ctx.stroke();
+        }
+      }
+    }
 
     if (mode === 'Peng') {
       this.ctx.strokeStyle = 'rgba(100, 200, 255, 0.2)';
@@ -124,17 +143,22 @@ class FlockCanvas {
     for (const boid of this.boids) {
       const size = boid.isLead ? 8 : 5;
       const color = boid.isLead ? '#fbbf24' : mode === 'Peng' ? '#60a5fa' : '#6ee7b7';
+
+      if (boid.isLead) {
+        const gradient = this.ctx.createRadialGradient(boid.x, boid.y, 0, boid.x, boid.y, 20);
+        gradient.addColorStop(0, 'rgba(251, 191, 36, 0.4)');
+        gradient.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        this.ctx.fillStyle = gradient;
+        this.ctx.fillRect(boid.x - 20, boid.y - 20, 40, 40);
+      }
+
       this.ctx.fillStyle = color;
+      this.ctx.shadowBlur = boid.isLead ? 15 : 8;
+      this.ctx.shadowColor = color;
       this.ctx.beginPath();
       this.ctx.arc(boid.x, boid.y, size, 0, Math.PI * 2);
       this.ctx.fill();
-      if (boid.isLead) {
-        this.ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
-        this.ctx.lineWidth = 2;
-        this.ctx.beginPath();
-        this.ctx.arc(boid.x, boid.y, size + 5, 0, Math.PI * 2);
-        this.ctx.stroke();
-      }
+      this.ctx.shadowBlur = 0;
     }
   }
 
