@@ -627,96 +627,79 @@ function layout(title: string, body: string): string {
     <title>${escapeHtml(title)}</title>
     <style>
       :root {
-        --bg:#efe8dc; --surface:rgba(255,252,247,.8); --surface-strong:rgba(255,255,255,.88);
-        --text:#16241f; --muted:#617067; --line:rgba(22,36,31,.12); --accent:#145844;
-        --accent-soft:rgba(20,88,68,.12); --warning:#945524; --danger:#8c3434; --shadow:0 24px 72px rgba(54,46,29,.12);
+        --bg:#0a0a0a; --surface:rgba(18,18,18,.85); --surface-hover:rgba(28,28,28,.9);
+        --text:#e8e8e8; --text-dim:#888; --accent:#3b82f6; --accent-glow:rgba(59,130,246,.3);
+        --border:rgba(255,255,255,.08); --glow:0 0 40px var(--accent-glow);
       }
-      *{box-sizing:border-box} html{scroll-behavior:smooth}
+      *{box-sizing:border-box;margin:0;padding:0} html{scroll-behavior:smooth}
       body{
-        margin:0; color:var(--text); font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-        background:
-          radial-gradient(circle at 15% 12%, rgba(20,88,68,.12), transparent 0 24rem),
-          radial-gradient(circle at 82% 8%, rgba(148,85,36,.1), transparent 0 18rem),
-          linear-gradient(180deg,#f8f3ea 0%,var(--bg) 100%);
-        min-height:100vh; overflow-x:hidden; position:relative;
+        font-family:-apple-system,BlinkMacSystemFont,"Inter","SF Pro",sans-serif;
+        background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; position:relative;
       }
       body::before{
-        content:""; position:fixed; inset:0; pointer-events:none; opacity:.52;
-        background-image:
-          linear-gradient(rgba(22,36,31,.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(22,36,31,.04) 1px, transparent 1px);
-        background-size:44px 44px; mask-image:radial-gradient(circle at center, black 42%, transparent 86%);
-        animation:gridDrift 18s linear infinite;
+        content:""; position:fixed; inset:0; pointer-events:none;
+        background:
+          radial-gradient(circle at 20% 30%, rgba(59,130,246,.15), transparent 50%),
+          radial-gradient(circle at 80% 70%, rgba(168,85,247,.1), transparent 50%);
+        animation:breathe 8s ease-in-out infinite;
       }
+      @keyframes breathe{0%,100%{opacity:.4}50%{opacity:.7}}
       a{color:inherit;text-decoration:none} h1,h2,h3,p{margin:0}
-      .shell{width:min(1320px,calc(100vw - 36px));margin:0 auto;padding:26px 0 60px}
-      .hero,.panel,.run-card,.approval-card,.artifact,.timeline-row,.timeline-card{
-        position:relative; overflow:hidden; border:1px solid var(--line); background:var(--surface); backdrop-filter:blur(12px);
-        box-shadow:var(--shadow);
+      .shell{max-width:1400px;margin:0 auto;padding:60px 24px}
+      .hero{text-align:center;padding:120px 0 80px;position:relative}
+      .hero h1{
+        font-size:clamp(3rem,8vw,6rem);font-weight:700;letter-spacing:-.04em;
+        background:linear-gradient(135deg,#fff 0%,#888 100%);
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        background-clip:text;margin-bottom:24px;
       }
-      .hero{
-        padding:28px; border-radius:34px; background:
-        linear-gradient(135deg, rgba(255,255,255,.9), rgba(244,236,222,.76)),
-        radial-gradient(circle at top right, rgba(20,88,68,.18), transparent 38%);
+      .hero p{font-size:1.25rem;color:var(--text-dim);max-width:600px;margin:0 auto 48px}
+      .canvas-wrapper{
+        position:relative;width:100%;max-width:1200px;margin:0 auto 48px;
+        border-radius:24px;overflow:hidden;border:1px solid var(--border);
+        background:var(--surface);backdrop-filter:blur(20px);
       }
-      .hero-grid,.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:22px}
-      .hero-copy{display:grid;gap:16px;align-content:start}
-      .eyebrow,.badge{
-        display:inline-flex; width:fit-content; align-items:center; padding:7px 11px; border-radius:999px;
-        font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
-      }
-      .eyebrow{background:rgba(255,255,255,.72); color:var(--accent); border:1px solid rgba(20,88,68,.12)}
-      .badge{background:var(--accent-soft); color:var(--accent)}
-      .badge.pending{background:rgba(148,85,36,.12);color:var(--warning)}
-      .badge.approved{background:rgba(20,88,68,.12);color:var(--accent)}
-      .badge.rejected{background:rgba(140,52,52,.12);color:var(--danger)}
-      h1{font-size:clamp(2.8rem,7vw,5.7rem);line-height:.92;letter-spacing:-.06em;max-width:9ch}
-      h2{font-size:clamp(1.5rem,2vw,2rem);letter-spacing:-.04em}
-      .summary,.section-copy,.hero-copy p,.signal-note,.approval-card p,.artifact-meta,.artifact-body,.timeline-row small,.timeline-card small,.meta{color:var(--muted);line-height:1.7}
-      .nav,.filter-strip,.form-actions,.link-row,.hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-      .filter-grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
-      .active-filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 8px}
-      .active-filter-chip{
-        display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(20,88,68,.1);
-        color:var(--accent);border:1px solid rgba(20,88,68,.12);font-size:12px;letter-spacing:.06em;text-transform:uppercase;
-      }
-      .quick-filter-row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:14px 0}
-      .quick-filter-chip{
-        display:grid;gap:6px;padding:14px 16px;border-radius:22px;border:1px solid rgba(22,36,31,.08);
-        background:rgba(255,255,255,.62);transition:transform .18s ease,border-color .18s ease,background .18s ease;
-      }
-      .quick-filter-chip:hover{transform:translateY(-2px);border-color:rgba(20,88,68,.24)}
-      .quick-filter-chip span{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-      .quick-filter-chip strong{font-size:15px;line-height:1.45;letter-spacing:-.02em}
-      .quick-filter-chip.active{
-        border-color:transparent;background:linear-gradient(145deg,#145844,#1f785f);color:white;box-shadow:0 18px 34px rgba(20,88,68,.18);
-      }
-      .quick-filter-chip.active span{color:rgba(255,255,255,.72)}
-      .queue-caption{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      #flockCanvas{width:100%;height:500px;display:block}
       .button{
-        display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 15px; border-radius:999px;
-        border:1px solid var(--line); background:rgba(255,255,255,.78); font:inherit; transition:transform .18s ease, box-shadow .18s ease;
+        padding:12px 32px;border-radius:999px;border:1px solid var(--border);
+        background:var(--surface);color:var(--text);font-size:.95rem;font-weight:500;
+        cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);
+        backdrop-filter:blur(10px);display:inline-flex;align-items:center;justify-content:center;
       }
       button.button{cursor:pointer}
-      .button:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(30,40,30,.08)}
+      .button:hover{
+        background:var(--surface-hover);border-color:var(--accent);
+        box-shadow:var(--glow);transform:translateY(-2px);
+      }
       .button:active{transform:translateY(0)}
-      .button.primary{background:linear-gradient(135deg,#145844,#1f785f);border-color:transparent;color:white}
-      .button.ghost{background:transparent}
-      .signal-board,.publish-form,.panel{padding:22px;border-radius:30px}
-      .signal-board{display:grid;gap:16px}
-      .signal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-      .signal-cell{
-        min-height:88px; padding:12px; border-radius:18px; border:1px solid rgba(22,36,31,.08); background:rgba(255,255,255,.48);
-        display:grid; align-content:space-between;
+      .button.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:var(--glow)}
+      .panel,.run-card,.approval-card,.artifact,.timeline-card{
+        padding:32px;border-radius:20px;border:1px solid var(--border);
+        background:var(--surface);backdrop-filter:blur(20px);
+        transition:all .3s ease;position:relative;overflow:hidden;
       }
-      .signal-cell,.signal-cluster,.target-card,.run-card,.timeline-card,.journey-node{animation:riseIn .56s cubic-bezier(.2,.8,.2,1) both}
-      .signal-detail-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
-      .signal-cluster{
-        display:grid;gap:10px;padding:14px 16px;border-radius:22px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.52);
+      .panel:hover,.run-card:hover,.approval-card:hover{
+        border-color:rgba(255,255,255,.15);transform:translateY(-4px);
       }
-      .signal-cluster strong{font-size:15px;line-height:1.45;letter-spacing:-.02em}
-      .signal-stack{display:grid;gap:8px}
-      .signal-row{
+      h2{font-size:2rem;font-weight:600;margin-bottom:32px;letter-spacing:-.02em}
+      .badge{
+        display:inline-block;padding:6px 14px;border-radius:999px;
+        font-size:.85rem;font-weight:500;
+        background:rgba(59,130,246,.15);color:var(--accent);
+        border:1px solid rgba(59,130,246,.3);
+      }
+      .badge.pending{background:rgba(251,191,36,.15);color:#fbbf24;border-color:rgba(251,191,36,.3)}
+      .badge.approved{background:rgba(34,197,94,.15);color:#22c55e;border-color:rgba(34,197,94,.3)}
+      .badge.rejected{background:rgba(239,68,68,.15);color:#ef4444;border-color:rgba(239,68,68,.3)}
+      .grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+      .nav,.filter-strip,.form-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+      @keyframes riseIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+      .run-card,.timeline-card,.panel{animation:riseIn .5s cubic-bezier(.2,.8,.2,1) both}
+      @media(max-width:768px){
+        .hero h1{font-size:2.5rem}
+        .grid{grid-template-columns:1fr}
+        #flockCanvas{height:350px}
+      }
         display:grid;gap:6px;padding:10px 12px;border-radius:16px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.56);
       }
       .signal-row-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -1038,90 +1021,47 @@ export function renderRunsPage(input: {
     "Kunpeng Dashboard",
     `
       <section class="hero">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <span class="eyebrow">Kunpeng Dashboard</span>
-            <h1>Watch the flock tighten into formation.</h1>
-            <p>${escapeHtml(dashboardCopy.home.heroSummary)}</p>
-            <div class="nav">
-              <a class="button" href="/">Runs</a>
-              <span class="button">Data Dir: ${escapeHtml(input.dataDir)}</span>
-              <span class="button">Port: ${String(input.port)}</span>
+        <h1>Kunpeng</h1>
+        <p>Agents don't chat. Artifacts flow. Leadership emerges.</p>
+
+        <div class="canvas-wrapper">
+          <canvas id="flockCanvas"></canvas>
+        </div>
+
+        <div class="nav">
+          <button class="button primary" onclick="window.flockCanvas?.updateState({mode:'Kun'})">🐟 Kun</button>
+          <button class="button" onclick="window.flockCanvas?.updateState({mode:'Peng',leadAgentId:'agent-0'})">🦅 Peng</button>
+          <button class="button" onclick="window.flockCanvas?.updateState({mode:'Roost'})">🏠 Roost</button>
+        </div>
+      </section>
+      <section class="signals">
+        <div class="shell">
+          <h2>System Status</h2>
+          <div class="grid">
+            <div class="panel">
+              <h3>Live Runs</h3>
+              <p style="font-size:2.5rem;font-weight:700;margin-top:12px">${String(input.runs.length)}</p>
             </div>
-          </div>
-          <div class="flock-visualization">
-            <canvas id="flockCanvas" style="width:100%;height:400px;border-radius:8px;background:#0a0a0a;"></canvas>
-            <div class="flock-controls" style="margin-top:12px;display:flex;gap:8px;">
-              <button class="button" onclick="window.flockCanvas?.updateState({mode:'Kun'})">Kun Mode</button>
-              <button class="button" onclick="window.flockCanvas?.updateState({mode:'Peng',leadAgentId:'agent-0'})">Peng Mode</button>
-              <button class="button" onclick="window.flockCanvas?.updateState({mode:'Roost'})">Roost Mode</button>
+            <div class="panel">
+              <h3>Pending Approval</h3>
+              <p style="font-size:2.5rem;font-weight:700;margin-top:12px;color:#fbbf24">${String(pendingApprovals.length)}</p>
+            </div>
+            <div class="panel">
+              <h3>Approved</h3>
+              <p style="font-size:2.5rem;font-weight:700;margin-top:12px;color:#22c55e">${String(input.approvalCounts.approved)}</p>
+            </div>
+            <div class="panel">
+              <h3>Rejected</h3>
+              <p style="font-size:2.5rem;font-weight:700;margin-top:12px;color:#ef4444">${String(input.approvalCounts.rejected)}</p>
             </div>
           </div>
         </div>
       </section>
-      <section class="signals">
-        <div class="container">
-          <div class="signal-board">
-            <div class="section-head" style="margin:0;">
-              <div>
-                <span class="eyebrow">Flight Array</span>
-                <h2>Signal Wall</h2>
-              </div>
-              <p class="signal-note">${escapeHtml(dashboardCopy.home.signalNote)}</p>
-            </div>
-            <div class="signal-grid">
-              <article class="signal-cell accent"><span>Live Runs</span><strong>${String(input.runs.length)}</strong></article>
-              <article class="signal-cell warning"><span>Approval Queue</span><strong>${String(pendingApprovals.length)}</strong></article>
-              <article class="signal-cell accent"><span>Approved</span><strong>${String(input.approvalCounts.approved)}</strong></article>
-              <article class="signal-cell danger"><span>Rejected</span><strong>${String(input.approvalCounts.rejected)}</strong></article>
-            </div>
-            <div class="signal-detail-grid">
-              <div class="signal-cluster">
-                <span class="meta-label">Mode Mix</span>
-                <strong>Current slice by formation</strong>
-                <div class="signal-stack">
-                  ${modeCounts
-                    .map(
-                      (item) => `
-                        <div class="signal-row">
-                          <div class="signal-row-top">
-                            <span class="meta-label">${escapeHtml(item.label)}</span>
-                            <strong>${String(item.count)}</strong>
-                          </div>
-                          <div class="signal-bar">
-                            <div class="signal-fill ${
-                              item.key === "peng" ? "" : item.key === "kun" ? "warning" : "neutral"
-                            }" style="width:${String((item.count / signalMax) * 100)}%"></div>
-                          </div>
-                        </div>`,
-                    )
-                    .join("")}
-                </div>
-              </div>
-              <div class="signal-cluster">
-                <span class="meta-label">Lane Mix</span>
-                <strong>Current slice by publish lane</strong>
-                <div class="signal-stack">
-                  ${laneCounts
-                    .map(
-                      (item) => `
-                        <div class="signal-row">
-                          <div class="signal-row-top">
-                            <span class="meta-label">${escapeHtml(item.label)}</span>
-                            <strong>${String(item.count)}</strong>
-                          </div>
-                          <div class="signal-bar">
-                            <div class="signal-fill ${
-                              item.key === "local-demo" ? "warning" : item.key === "local-studio" ? "" : "neutral"
-                            }" style="width:${String((item.count / signalMax) * 100)}%"></div>
-                          </div>
-                        </div>`,
                     )
                     .join("")}
                 </div>
               </div>
             </div>
-            <div class="signal-radar"></div>
           </div>
         </div>
       </section>
