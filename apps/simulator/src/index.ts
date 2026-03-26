@@ -72,31 +72,61 @@ function parseCli(argv: string[]): CliInput {
 }
 
 function printReplay(replay: ReturnType<KunpengEngine["runIdea"]>): void {
-  printSection("Run");
-console.log(`Idea: ${replay.run.idea}`);
-  console.log(`Publish target: ${replay.run.publishTargetKey}`);
-  console.log(`Status: ${replay.run.status}`);
-  console.log(`Mode journey: ${replay.modeJourney.join(" -> ")}`);
-  console.log(
-    `Lead history: ${
-      replay.leadHistory.length > 0
-        ? replay.leadHistory.map((lead) => `${lead.agentId}(${lead.score})`).join(" -> ")
-        : "none"
-    }`,
+  console.log("\n🦅 Kunpeng Transformation\n");
+  console.log(`💡 ${replay.run.idea}\n`);
+
+  // 按模式分组 timeline
+  const kunEvents = replay.timeline.filter((e) => e.summary.includes("kun") || e.actor === "scout");
+  const pengEvents = replay.timeline.filter((e) =>
+    e.summary.includes("peng") || e.summary.includes("领翼") || e.actor === "composer" || e.actor === "critic"
   );
-  console.log(`Summary: ${replay.run.summary}`);
+  const roostEvents = replay.timeline.filter((e) =>
+    e.summary.includes("roost") || e.summary.includes("归档") || e.actor === "archivist"
+  );
 
-  printSection("Artifacts");
-  for (const artifact of replay.artifacts) {
-    console.log(
-      `${artifact.type}@v${artifact.version} [${artifact.status}] by ${artifact.producer} - ${artifact.title}`,
-    );
+  if (kunEvents.length > 0) {
+    console.log("🐟 Kun Form — 分散感知");
+    console.log("├─ 各 agent 独立探索");
+    console.log("├─ 工件在黑板上沉积");
+    console.log("└─ 依赖关系尚未收紧\n");
   }
 
-  printSection("Timeline");
-  for (const entry of replay.timeline) {
-    console.log(`${entry.at} | ${entry.actor.padEnd(10)} | ${entry.summary}`);
+  const pengTransition = replay.timeline.find((e) => e.summary.includes("kun -> peng"));
+  if (pengTransition) {
+    console.log("⚡ 压力上升，形变触发");
+    const leadPromotion = replay.timeline.find((e) => e.summary.includes("成为领翼"));
+    if (leadPromotion) {
+      const leadAgent = replay.leadHistory[0];
+      console.log(`   └─ ${leadAgent?.agentId} 被推到依赖中心 (score: ${leadAgent?.score})\n`);
+    }
   }
+
+  if (pengEvents.length > 0) {
+    console.log("🦅 Peng Form — 阵型涌现");
+    const lead = replay.leadHistory[0];
+    if (lead) {
+      console.log(`├─ lead wing: ${lead.agentId}`);
+      console.log(`│  └─ ${lead.reasons[0] || "处于依赖图中心"}`);
+    }
+    console.log("├─ 工件流向关键路径压缩");
+    console.log("└─ 系统作为整体在飞行\n");
+  }
+
+  const roostTransition = replay.timeline.find((e) => e.summary.includes("peng -> roost"));
+  if (roostTransition) {
+    console.log("⚡ 任务完成，形态解散\n");
+  }
+
+  if (roostEvents.length > 0) {
+    console.log("🏠 Roost Form — 归巢沉淀");
+    console.log("├─ 领翼退场");
+    console.log("├─ run 归档");
+    console.log("└─ 系统恢复无中心状态\n");
+  }
+
+  console.log(`✓ 形变路径: ${replay.modeJourney.join(" → ")}`);
+  console.log(`✓ 领翼历史: ${replay.leadHistory.map((l) => l.agentId).join(" → ") || "无"}`);
+  console.log(`✓ 工件产出: ${replay.artifacts.filter((a) => a.status === "approved").length} 个\n`);
 }
 
 const cli = parseCli(process.argv.slice(2));
