@@ -1,15 +1,39 @@
-# Kunpeng
+# Kunpeng 🦅
 
-**A playable flock-based multi-agent system where leadership emerges under pressure, not by hardcoded hierarchy.**
+**Agents don't chat. Artifacts flow. Leadership emerges.**
 
-`Kunpeng` 是一个基于 OpenClaw 生态的可视化多 Agent 编排系统。
+> Multi-agent system where coordination emerges from task pressure — like birds forming a V-formation.
 
-它不把 Agent 组织成一个固定的“AI 公司”，也不让它们无休止地互相聊天。  
-它把协作收束为**结构化工件流**，并让系统在任务压力上升时自动涌现出临时协调中枢，也就是“领翼”。
+[🎬 Demo Coming Soon]
 
-一句话说：
+Unlike traditional frameworks with hardcoded workflows, Kunpeng lets agents self-organize based on artifact dependencies and task pressure.
 
-> 不让 Agent 闲聊，让工件流动；不把中枢写死，让中枢涌现。
+## Quick Comparison
+
+| Framework | Coordination | Artifact-First | Emergent Leadership | Visual Replay |
+|-----------|--------------|----------------|---------------------|---------------|
+| LangGraph | Fixed graph | ❌ | ❌ | ❌ |
+| Swarm | Handoff rules | ❌ | ❌ | ❌ |
+| **Kunpeng** | **Emergent** | **✅** | **✅** | **✅** |
+
+## Core Idea
+
+`Kunpeng` 是一个可视化多 Agent 编排系统，灵感来自鸟群协同：
+
+- **不让 Agent 闲聊，让工件流动** — 以结构化工件流代替自由对话
+- **不把中枢写死，让中枢涌现** — 协调权基于任务压力动态产生
+
+## Quick Start
+
+```bash
+# Install dependencies
+corepack pnpm install
+
+# Run interactive demo with visualization
+corepack pnpm dashboard:demo
+
+# Open http://localhost:3000 to see the flock in action
+```
 
 ## Why Kunpeng
 

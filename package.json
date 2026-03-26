@@ -1,5 +1,17 @@
 {
   "name": "kunpeng",
+  "version": "0.1.0",
+  "description": "Multi-agent system where leadership emerges from task pressure, not hardcoded hierarchy",
+  "keywords": [
+    "multi-agent",
+    "ai-agents",
+    "emergent-behavior",
+    "artifact-flow",
+    "agent-orchestration",
+    "flock-coordination",
+    "boids",
+    "agent-framework"
+  ],
   "private": true,
   "packageManager": "pnpm@10.17.1",
   "scripts": {

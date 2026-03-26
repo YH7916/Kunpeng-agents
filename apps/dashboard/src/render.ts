@@ -13,6 +13,147 @@ import { buildReplayView } from "./replay-view.js";
 import type { RunMatrixItem } from "./run-matrix.js";
 import type { PublishTargetDetailView } from "./target-view.js";
 
+function getFlockCanvasScript(): string {
+  return `
+class FlockCanvas {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.boids = [];
+    this.animationId = null;
+    this.state = { mode: 'Kun', leadAgentId: null, agentCount: 5 };
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    this.canvas.width = this.canvas.offsetWidth;
+    this.canvas.height = this.canvas.offsetHeight;
+  }
+
+  updateState(state) {
+    this.state = { ...this.state, ...state };
+    this.adjustBoidCount();
+  }
+
+  adjustBoidCount() {
+    const diff = this.state.agentCount - this.boids.length;
+    if (diff > 0) {
+      for (let i = 0; i < diff; i++) {
+        this.boids.push(this.createBoid(\`agent-\${this.boids.length}\`));
+      }
+    } else if (diff < 0) {
+      this.boids = this.boids.slice(0, this.state.agentCount);
+    }
+  }
+
+  createBoid(agentId) {
+    return {
+      x: Math.random() * this.canvas.width,
+      y: Math.random() * this.canvas.height,
+      vx: (Math.random() - 0.5) * 2,
+      vy: (Math.random() - 0.5) * 2,
+      isLead: false,
+      agentId
+    };
+  }
+
+  updateBoids() {
+    const { mode } = this.state;
+    for (const boid of this.boids) {
+      boid.isLead = boid.agentId === this.state.leadAgentId;
+      let cx = 0, cy = 0, sx = 0, sy = 0, ax = 0, ay = 0, count = 0;
+
+      for (const other of this.boids) {
+        if (other === boid) continue;
+        const dx = other.x - boid.x, dy = other.y - boid.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 100) {
+          cx += other.x; cy += other.y;
+          ax += other.vx; ay += other.vy;
+          count++;
+          if (dist < 30) { sx -= dx; sy -= dy; }
+        }
+      }
+
+      if (count > 0) {
+        cx /= count; cy /= count; ax /= count; ay /= count;
+        const cohesion = mode === 'Peng' ? 0.01 : 0.005;
+        const alignment = mode === 'Peng' ? 0.05 : 0.02;
+        boid.vx += (cx - boid.x) * cohesion + sx * 0.05 + ax * alignment;
+        boid.vy += (cy - boid.y) * cohesion + sy * 0.05 + ay * alignment;
+      }
+
+      const speed = Math.sqrt(boid.vx * boid.vx + boid.vy * boid.vy);
+      const maxSpeed = mode === 'Peng' ? 3 : 2;
+      if (speed > maxSpeed) {
+        boid.vx = (boid.vx / speed) * maxSpeed;
+        boid.vy = (boid.vy / speed) * maxSpeed;
+      }
+
+      boid.x += boid.vx; boid.y += boid.vy;
+      if (boid.x < 0) boid.x = this.canvas.width;
+      if (boid.x > this.canvas.width) boid.x = 0;
+      if (boid.y < 0) boid.y = this.canvas.height;
+      if (boid.y > this.canvas.height) boid.y = 0;
+    }
+  }
+
+  draw() {
+    const { mode } = this.state;
+    this.ctx.fillStyle = '#0a0a0a';
+    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    if (mode === 'Peng') {
+      this.ctx.strokeStyle = 'rgba(100, 200, 255, 0.2)';
+      this.ctx.lineWidth = 1;
+      for (let i = 0; i < this.boids.length; i++) {
+        for (let j = i + 1; j < this.boids.length; j++) {
+          const dx = this.boids[j].x - this.boids[i].x;
+          const dy = this.boids[j].y - this.boids[i].y;
+          if (Math.sqrt(dx * dx + dy * dy) < 100) {
+            this.ctx.beginPath();
+            this.ctx.moveTo(this.boids[i].x, this.boids[i].y);
+            this.ctx.lineTo(this.boids[j].x, this.boids[j].y);
+            this.ctx.stroke();
+          }
+        }
+      }
+    }
+
+    for (const boid of this.boids) {
+      const size = boid.isLead ? 8 : 5;
+      const color = boid.isLead ? '#fbbf24' : mode === 'Peng' ? '#60a5fa' : '#6ee7b7';
+      this.ctx.fillStyle = color;
+      this.ctx.beginPath();
+      this.ctx.arc(boid.x, boid.y, size, 0, Math.PI * 2);
+      this.ctx.fill();
+      if (boid.isLead) {
+        this.ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+        this.ctx.arc(boid.x, boid.y, size + 5, 0, Math.PI * 2);
+        this.ctx.stroke();
+      }
+    }
+  }
+
+  start() {
+    const animate = () => {
+      this.updateBoids();
+      this.draw();
+      this.animationId = requestAnimationFrame(animate);
+    };
+    animate();
+  }
+
+  stop() {
+    if (this.animationId) cancelAnimationFrame(this.animationId);
+  }
+}
+`;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -822,6 +963,16 @@ function layout(title: string, body: string): string {
   </head>
   <body>
     <main class="shell">${body}</main>
+    <script type="module">
+      ${getFlockCanvasScript()}
+
+      if (document.getElementById('flockCanvas')) {
+        const canvas = document.getElementById('flockCanvas');
+        window.flockCanvas = new FlockCanvas(canvas);
+        window.flockCanvas.updateState({ mode: 'Kun', agentCount: 5 });
+        window.flockCanvas.start();
+      }
+    </script>
   </body>
 </html>`;
 }
@@ -874,6 +1025,18 @@ export function renderRunsPage(input: {
               <span class="button">Port: ${String(input.port)}</span>
             </div>
           </div>
+          <div class="flock-visualization">
+            <canvas id="flockCanvas" style="width:100%;height:400px;border-radius:8px;background:#0a0a0a;"></canvas>
+            <div class="flock-controls" style="margin-top:12px;display:flex;gap:8px;">
+              <button class="button" onclick="window.flockCanvas?.updateState({mode:'Kun'})">Kun Mode</button>
+              <button class="button" onclick="window.flockCanvas?.updateState({mode:'Peng',leadAgentId:'agent-0'})">Peng Mode</button>
+              <button class="button" onclick="window.flockCanvas?.updateState({mode:'Roost'})">Roost Mode</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="signals">
+        <div class="container">
           <div class="signal-board">
             <div class="section-head" style="margin:0;">
               <div>
