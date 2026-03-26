@@ -686,132 +686,6 @@ function layout(title: string, body: string): string {
   <body>
     <main class="shell">${body}</main>
     <script type="module">
-        content:"";position:absolute;inset:0 auto 0 0;width:6px;border-radius:24px 0 0 24px;background:rgba(20,88,68,.16);
-      }
-      .run-card::after{
-        content:"";position:absolute;inset:-30% auto auto -40%;width:50%;height:180%;
-        background:linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
-        transform:rotate(18deg);opacity:0;transition:transform .45s ease, opacity .45s ease;
-      }
-      .run-card:hover::after{opacity:1;transform:translateX(210%) rotate(18deg)}
-      .run-card.pending::before{background:linear-gradient(180deg, rgba(148,85,36,.76), rgba(148,85,36,.18))}
-      .run-card.approved::before{background:linear-gradient(180deg, rgba(20,88,68,.82), rgba(20,88,68,.2))}
-      .run-card.rejected::before{background:linear-gradient(180deg, rgba(140,52,52,.82), rgba(140,52,52,.2))}
-      .run-card.not_required::before{background:linear-gradient(180deg, rgba(22,36,31,.68), rgba(22,36,31,.16))}
-      .run-card.target-demo{background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(248,243,234,.88))}
-      .run-card.target-studio{background:linear-gradient(180deg, rgba(248,252,250,.96), rgba(241,247,244,.9))}
-      .run-card.rejected{box-shadow:0 24px 72px rgba(140,52,52,.1)}
-      .run-card.approved{box-shadow:0 24px 72px rgba(20,88,68,.1)}
-      .run-card.pending{box-shadow:0 24px 72px rgba(148,85,36,.08)}
-      .run-identity{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-      .lane-pill{
-        display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(22,36,31,.06);
-        color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
-      }
-      .lane-pill.status.pending{background:rgba(148,85,36,.12);color:var(--warning)}
-      .lane-pill.status.approved{background:rgba(20,88,68,.12);color:var(--accent)}
-      .lane-pill.status.rejected{background:rgba(140,52,52,.12);color:var(--danger)}
-      .lane-pill.status.not_required{background:rgba(22,36,31,.08);color:var(--text)}
-      .lane-pill.target-demo{background:rgba(148,85,36,.08);color:var(--warning)}
-      .lane-pill.target-studio{background:rgba(20,88,68,.08);color:var(--accent)}
-      .lane-pill.target-generic{background:rgba(22,36,31,.06);color:var(--muted)}
-      .lane-pill.mode-kun,.lane-pill.mode-peng,.lane-pill.mode-roost{background:rgba(22,36,31,.06);color:var(--text)}
-      .run-flow,.run-signal-strip{display:grid;gap:10px}
-      .run-flow{padding:14px 16px;border-radius:22px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.6)}
-      .flow-rail{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-      .flow-node{
-        display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
-        background:rgba(22,36,31,.06);color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
-      }
-      .flow-node.active{background:linear-gradient(135deg,#145844,#1f785f);color:white}
-      .flow-arrow{color:rgba(22,36,31,.28);font-size:12px}
-      .run-signal-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
-      .run-signal{
-        padding:12px 14px;border-radius:18px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.56);display:grid;gap:6px;
-      }
-      .run-signal strong{font-size:1rem;line-height:1.45;word-break:break-word}
-      .lineage-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-      .lineage-card{
-        display:grid;gap:12px;padding:18px;border-radius:24px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.62);
-        transition:transform .18s ease,border-color .18s ease;
-      }
-      .lineage-card:hover{transform:translateY(-2px);border-color:rgba(20,88,68,.22)}
-      .lineage-legend{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:14px}
-      .legend-card{
-        display:grid;gap:6px;padding:14px 16px;border-radius:20px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.58);
-      }
-      .legend-card strong{font-size:15px;line-height:1.45;letter-spacing:-.02em}
-      .lineage-meta{display:grid;gap:10px}
-      .lineage-rail{
-        display:grid;gap:8px;padding:12px 14px;border-radius:18px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.52);
-      }
-      .lineage-rail strong{font-size:14px;line-height:1.55;word-break:break-word}
-      .journey-track{display:grid;gap:14px}
-      .journey-flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
-      .journey-step{display:grid;gap:8px;min-width:180px;flex:1 1 180px}
-      .journey-node{
-        display:grid;gap:6px;padding:16px 18px;border-radius:22px;border:1px solid rgba(22,36,31,.08);background:rgba(255,255,255,.58);
-      }
-      .journey-node strong{font-size:1.1rem;letter-spacing:-.03em}
-      .journey-node.active{
-        background:linear-gradient(145deg,#145844,#1f785f);border-color:transparent;color:white;box-shadow:0 18px 34px rgba(20,88,68,.18);
-      }
-      .journey-node.active .meta-label,.journey-node.active small{color:rgba(255,255,255,.76)}
-      .journey-link{
-        align-self:center;flex:0 0 48px;height:2px;border-radius:999px;
-        background:linear-gradient(90deg, rgba(20,88,68,.2), rgba(20,88,68,.42));
-      }
-      .timeline-pulse{display:grid;gap:14px}
-      .timeline-card{
-        display:grid;gap:10px;padding:18px;border-radius:24px;background:rgba(255,255,255,.64);
-      }
-      .timeline-card:hover{transform:translateY(-2px);border-color:rgba(20,88,68,.18)}
-      .timeline-card.approval{border-color:rgba(148,85,36,.18);background:linear-gradient(135deg, rgba(148,85,36,.08), rgba(255,255,255,.72))}
-      .timeline-card.publish{border-color:rgba(20,88,68,.18);background:linear-gradient(135deg, rgba(20,88,68,.08), rgba(255,255,255,.72))}
-      .timeline-card.lead{border-color:rgba(22,36,31,.18);background:linear-gradient(135deg, rgba(22,36,31,.06), rgba(255,255,255,.72))}
-      .timeline-card.mode{border-color:rgba(20,88,68,.14);background:linear-gradient(135deg, rgba(20,88,68,.05), rgba(255,255,255,.72))}
-      .timeline-card.system{border-color:rgba(22,36,31,.1)}
-      .timeline-card-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
-      .timeline-pill{
-        display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(22,36,31,.06);
-        color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
-      }
-      .timeline-card.approval .timeline-pill{background:rgba(148,85,36,.12);color:var(--warning)}
-      .timeline-card.publish .timeline-pill{background:rgba(20,88,68,.12);color:var(--accent)}
-      .timeline-card.lead .timeline-pill{background:rgba(22,36,31,.08);color:var(--text)}
-      .timeline-card.mode .timeline-pill{background:rgba(20,88,68,.08);color:var(--accent)}
-      .timeline-card strong{font-size:15px;line-height:1.55;word-break:break-word}
-      .run-top,.artifact-top,.timeline-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-      .run-card h3{font-size:clamp(1.35rem,2vw,2rem)}
-      .run-meta-grid,.detail-grid,.overview-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
-      .run-meta-grid strong,.detail-grid strong,.overview-grid strong{display:block;margin-top:6px;font-size:15px;line-height:1.45;word-break:break-word}
-      .run-meta-grid .full{grid-column:1 / -1}
-      .filter-link{
-        display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--muted)
-      }
-      .filter-link.active{background:linear-gradient(135deg,#145844,#1f785f);border-color:transparent;color:white}
-      .filter-link strong{margin:0;font-size:12px;color:inherit}
-      .artifact,.timeline-row,.panel{padding:18px;border-radius:24px}
-      .empty{padding:34px;border-radius:28px;border:1px dashed rgba(22,36,31,.22);background:rgba(255,255,255,.5);text-align:center;color:var(--muted)}
-      code{padding:2px 6px;border-radius:8px;background:rgba(22,36,31,.06)}
-      .hero-actions{margin-top:18px}
-      @keyframes gridDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-44px,-44px,0)}}
-      @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-      @keyframes floatTile{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-      @keyframes radarPulse{0%{box-shadow:0 0 0 0 rgba(20,88,68,.16)}70%{box-shadow:0 0 0 20px rgba(20,88,68,0)}100%{box-shadow:0 0 0 0 rgba(20,88,68,0)}}
-      @keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-      @media (max-width:1080px){.hero-grid,.dashboard-grid{grid-template-columns:1fr}.signal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      @media (max-width:720px){
-        .shell{width:min(100vw - 20px,100%);padding-top:12px} .hero,.panel,.publish-form,.signal-board,.run-card,.approval-card{padding:18px;border-radius:24px}
-        h1{max-width:100%;font-size:clamp(2.4rem,15vw,4rem)} .signal-grid,.signal-detail-grid,.run-meta-grid,.detail-grid,.overview-grid,.run-grid,.chip-strip,.target-lineup,.publish-surface,.studio-surface,.story-grid,.kpi-grid,.status-strip,.studio-chip-row,.editor-top,.studio-top,.run-signal-strip,.filter-grid,.lineage-grid,.ops-grid{grid-template-columns:1fr}
-        .journey-flow{display:grid}
-        .journey-link{width:2px;height:26px;justify-self:center}
-      }
-    </style>
-  </head>
-  <body>
-    <main class="shell">${body}</main>
-    <script type="module">
       ${getFlockCanvasScript()}
 
       if (document.getElementById('flockCanvas')) {
@@ -861,48 +735,43 @@ export function renderRunsPage(input: {
   return layout(
     "Kunpeng Dashboard",
     `
-      <section class="hero">
-        <h1>Kunpeng</h1>
-        <p>Agents don't chat. Artifacts flow. Leadership emerges.</p>
-
-        <div class="canvas-wrapper">
+      <section class="page-header">
+        <div class="canvas-wrap">
           <canvas id="flockCanvas"></canvas>
         </div>
-
-        <div class="nav">
-          <button class="button primary" onclick="window.flockCanvas?.updateState({mode:'Kun'})">🐟 Kun</button>
-          <button class="button" onclick="window.flockCanvas?.updateState({mode:'Peng',leadAgentId:'agent-0'})">🦅 Peng</button>
-          <button class="button" onclick="window.flockCanvas?.updateState({mode:'Roost'})">🏠 Roost</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:24px">
+          <h1 style="flex:1;min-width:200px">Kunpeng</h1>
+          <div class="nav">
+            <button class="btn" onclick="window.flockCanvas?.updateState({mode:'Kun'})">🐟 Kun</button>
+            <button class="btn" onclick="window.flockCanvas?.updateState({mode:'Peng',leadAgentId:'agent-0'})">🦅 Peng</button>
+            <button class="btn" onclick="window.flockCanvas?.updateState({mode:'Roost'})">🏠 Roost</button>
+          </div>
         </div>
+        <p style="color:var(--text-2);margin-top:8px">Agents don't chat. Artifacts flow. Leadership emerges.</p>
       </section>
-      <section class="signals">
-        <div class="shell">
-          <h2>System Status</h2>
-          <div class="grid">
-            <div class="panel">
-              <h3>Live Runs</h3>
-              <p style="font-size:2.5rem;font-weight:700;margin-top:12px">${String(input.runs.length)}</p>
-            </div>
-            <div class="panel">
-              <h3>Pending Approval</h3>
-              <p style="font-size:2.5rem;font-weight:700;margin-top:12px;color:#fbbf24">${String(pendingApprovals.length)}</p>
-            </div>
-            <div class="panel">
-              <h3>Approved</h3>
-              <p style="font-size:2.5rem;font-weight:700;margin-top:12px;color:#22c55e">${String(input.approvalCounts.approved)}</p>
-            </div>
-            <div class="panel">
-              <h3>Rejected</h3>
-              <p style="font-size:2.5rem;font-weight:700;margin-top:12px;color:#ef4444">${String(input.approvalCounts.rejected)}</p>
-            </div>
+
+      <section class="section">
+        <div class="grid-4">
+          <div class="stat">
+            <div class="stat-value">${String(input.runs.length)}</div>
+            <div class="stat-label">Total Runs</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" style="color:#f59e0b">${String(pendingApprovals.length)}</div>
+            <div class="stat-label">Pending Approval</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" style="color:#4ade80">${String(input.approvalCounts.approved)}</div>
+            <div class="stat-label">Approved</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" style="color:#f87171">${String(input.approvalCounts.rejected)}</div>
+            <div class="stat-label">Rejected</div>
           </div>
         </div>
       </section>
-                    )
-                    .join("")}
-                </div>
-              </div>
-            </div>
+
+      <section class="section">
           </div>
         </div>
       </section>
