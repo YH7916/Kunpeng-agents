@@ -19,11 +19,13 @@ class FlockCanvas {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.boids = [];
+    this.particles = [];
     this.animationId = null;
-    this.state = { mode: 'Kun', leadAgentId: null, agentCount: 5 };
+    this.state = { mode: 'Kun' };
+    this.time = 0;
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    this.initParticles();
   }
 
   resize() {
@@ -31,140 +33,107 @@ class FlockCanvas {
     this.canvas.height = this.canvas.offsetHeight;
   }
 
-  updateState(state) {
-    this.state = { ...this.state, ...state };
-    this.adjustBoidCount();
-  }
-
-  adjustBoidCount() {
-    const diff = this.state.agentCount - this.boids.length;
-    if (diff > 0) {
-      for (let i = 0; i < diff; i++) {
-        this.boids.push(this.createBoid(\`agent-\${this.boids.length}\`));
-      }
-    } else if (diff < 0) {
-      this.boids = this.boids.slice(0, this.state.agentCount);
+  initParticles() {
+    const count = 2500;
+    for (let i = 0; i < count; i++) {
+      this.particles.push({
+        x: Math.random() * this.canvas.width,
+        y: Math.random() * this.canvas.height,
+        vx: 0, vy: 0,
+        tx: 0, ty: 0,
+        index: i
+      });
     }
   }
 
-  createBoid(agentId) {
-    return {
-      x: Math.random() * this.canvas.width,
-      y: Math.random() * this.canvas.height,
-      vx: (Math.random() - 0.5) * 2,
-      vy: (Math.random() - 0.5) * 2,
-      isLead: false,
-      agentId,
-      trail: []
-    };
-  }
+  getShapePoints(mode) {
+    const w = this.canvas.width, h = this.canvas.height;
+    const cx = w / 2, cy = h / 2;
+    const points = [];
 
-  updateBoids() {
-    const { mode } = this.state;
-    for (const boid of this.boids) {
-      boid.isLead = boid.agentId === this.state.leadAgentId;
-      let cx = 0, cy = 0, sx = 0, sy = 0, ax = 0, ay = 0, count = 0;
-
-      for (const other of this.boids) {
-        if (other === boid) continue;
-        const dx = other.x - boid.x, dy = other.y - boid.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 100) {
-          cx += other.x; cy += other.y;
-          ax += other.vx; ay += other.vy;
-          count++;
-          if (dist < 30) { sx -= dx; sy -= dy; }
+    if (mode === 'Kun') {
+      // Fish shape - horizontal ellipse with tail
+      for (let i = 0; i < this.particles.length; i++) {
+        const angle = (i / this.particles.length) * Math.PI * 2;
+        const r = 120 + Math.sin(angle * 3) * 20;
+        const x = cx + Math.cos(angle) * r * 1.8;
+        const y = cy + Math.sin(angle) * r * 0.8;
+        points.push({ x, y });
+      }
+    } else if (mode === 'Peng') {
+      // V-formation - flying birds
+      const half = Math.floor(this.particles.length / 2);
+      for (let i = 0; i < this.particles.length; i++) {
+        if (i < half) {
+          const t = i / half;
+          points.push({ x: cx - t * 300, y: cy + t * 200 });
+        } else {
+          const t = (i - half) / half;
+          points.push({ x: cx + t * 300, y: cy + t * 200 });
         }
       }
-
-      if (count > 0) {
-        cx /= count; cy /= count; ax /= count; ay /= count;
-        const cohesion = mode === 'Peng' ? 0.01 : 0.005;
-        const alignment = mode === 'Peng' ? 0.05 : 0.02;
-        boid.vx += (cx - boid.x) * cohesion + sx * 0.05 + ax * alignment;
-        boid.vy += (cy - boid.y) * cohesion + sy * 0.05 + ay * alignment;
+    } else {
+      // Roost - circular nest
+      for (let i = 0; i < this.particles.length; i++) {
+        const angle = (i / this.particles.length) * Math.PI * 2;
+        const r = 80 + Math.random() * 60;
+        points.push({ x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r });
       }
+    }
+    return points;
+  }
 
-      const speed = Math.sqrt(boid.vx * boid.vx + boid.vy * boid.vy);
-      const maxSpeed = mode === 'Peng' ? 3 : 2;
-      if (speed > maxSpeed) {
-        boid.vx = (boid.vx / speed) * maxSpeed;
-        boid.vy = (boid.vy / speed) * maxSpeed;
-      }
+  updateState(state) {
+    this.state = { ...this.state, ...state };
+    const targets = this.getShapePoints(this.state.mode);
+    this.particles.forEach((p, i) => {
+      p.tx = targets[i].x;
+      p.ty = targets[i].y;
+    });
+  }
 
-      boid.x += boid.vx; boid.y += boid.vy;
-      if (boid.x < 0) boid.x = this.canvas.width;
-      if (boid.x > this.canvas.width) boid.x = 0;
-      if (boid.y < 0) boid.y = this.canvas.height;
-      if (boid.y > this.canvas.height) boid.y = 0;
+  update() {
+    this.time += 0.016;
+    for (const p of this.particles) {
+      const dx = p.tx - p.x, dy = p.ty - p.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
 
-      boid.trail.push({ x: boid.x, y: boid.y });
-      if (boid.trail.length > 15) boid.trail.shift();
+      // Spring physics
+      const spring = 0.02, damping = 0.85;
+      p.vx += dx * spring;
+      p.vy += dy * spring;
+      p.vx *= damping;
+      p.vy *= damping;
+
+      // Noise drift
+      const noise = Math.sin(p.index * 0.1 + this.time) * 0.5;
+      p.x += p.vx + noise;
+      p.y += p.vy + Math.cos(p.index * 0.1 + this.time) * 0.5;
     }
   }
 
   draw() {
-    const { mode } = this.state;
-    this.ctx.fillStyle = 'rgba(10, 10, 10, 0.15)';
+    this.ctx.fillStyle = 'rgba(12, 12, 11, 0.2)';
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-    for (const boid of this.boids) {
-      if (boid.trail.length > 1) {
-        for (let i = 0; i < boid.trail.length - 1; i++) {
-          const alpha = (i / boid.trail.length) * 0.3;
-          this.ctx.strokeStyle = boid.isLead ? \`rgba(251, 191, 36, \${alpha})\` :
-            mode === 'Peng' ? \`rgba(96, 165, 250, \${alpha})\` : \`rgba(110, 231, 183, \${alpha})\`;
-          this.ctx.lineWidth = 1.5;
-          this.ctx.beginPath();
-          this.ctx.moveTo(boid.trail[i].x, boid.trail[i].y);
-          this.ctx.lineTo(boid.trail[i + 1].x, boid.trail[i + 1].y);
-          this.ctx.stroke();
-        }
-      }
+    // Additive blending for glow
+    this.ctx.globalCompositeOperation = 'lighter';
+
+    for (const p of this.particles) {
+      const gradient = this.ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 3);
+      gradient.addColorStop(0, 'rgba(245, 158, 11, 0.8)');
+      gradient.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      this.ctx.fillStyle = gradient;
+      this.ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
     }
 
-    if (mode === 'Peng') {
-      this.ctx.strokeStyle = 'rgba(100, 200, 255, 0.2)';
-      this.ctx.lineWidth = 1;
-      for (let i = 0; i < this.boids.length; i++) {
-        for (let j = i + 1; j < this.boids.length; j++) {
-          const dx = this.boids[j].x - this.boids[i].x;
-          const dy = this.boids[j].y - this.boids[i].y;
-          if (Math.sqrt(dx * dx + dy * dy) < 100) {
-            this.ctx.beginPath();
-            this.ctx.moveTo(this.boids[i].x, this.boids[i].y);
-            this.ctx.lineTo(this.boids[j].x, this.boids[j].y);
-            this.ctx.stroke();
-          }
-        }
-      }
-    }
-
-    for (const boid of this.boids) {
-      const size = boid.isLead ? 8 : 5;
-      const color = boid.isLead ? '#fbbf24' : mode === 'Peng' ? '#60a5fa' : '#6ee7b7';
-
-      if (boid.isLead) {
-        const gradient = this.ctx.createRadialGradient(boid.x, boid.y, 0, boid.x, boid.y, 20);
-        gradient.addColorStop(0, 'rgba(251, 191, 36, 0.4)');
-        gradient.addColorStop(1, 'rgba(251, 191, 36, 0)');
-        this.ctx.fillStyle = gradient;
-        this.ctx.fillRect(boid.x - 20, boid.y - 20, 40, 40);
-      }
-
-      this.ctx.fillStyle = color;
-      this.ctx.shadowBlur = boid.isLead ? 15 : 8;
-      this.ctx.shadowColor = color;
-      this.ctx.beginPath();
-      this.ctx.arc(boid.x, boid.y, size, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.shadowBlur = 0;
-    }
+    this.ctx.globalCompositeOperation = 'source-over';
   }
 
   start() {
+    this.updateState(this.state);
     const animate = () => {
-      this.updateBoids();
+      this.update();
       this.draw();
       this.animationId = requestAnimationFrame(animate);
     };
