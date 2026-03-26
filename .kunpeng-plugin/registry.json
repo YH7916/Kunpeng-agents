@@ -1,5 +1,15 @@
 [
   {
+    "runId": "run_54c9dc96",
+    "status": "awaiting_approval",
+    "mode": "peng",
+    "publishTargetKey": "local-demo",
+    "summary": "Publish action 已通过自动 gate，等待人工审批。",
+    "createdAt": "2026-03-26T12:53:34.411Z",
+    "dbPath": "D:\\Projects\\Kunpeng-agents\\.kunpeng-plugin\\runs\\2026-03-26T12-53-34.392Z-ee5d2ea4.db",
+    "approvalStatus": "pending"
+  },
+  {
     "runId": "run_c2be605a",
     "status": "awaiting_approval",
     "mode": "peng",

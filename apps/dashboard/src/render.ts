@@ -648,8 +648,12 @@ function layout(title: string, body: string): string {
       .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
       .card:hover{border-color:var(--border-2)}
       .card-lg{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px}
-      .stat{padding:24px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface)}
-      .stat-value{font-size:2.5rem;font-weight:600;letter-spacing:-.04em;line-height:1}
+      .stat{padding:24px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);transition:all .3s ease;position:relative;overflow:hidden}
+      .stat::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,rgba(245,158,11,.08),transparent 70%);opacity:0;transition:opacity .3s ease}
+      .stat:hover::before{opacity:1}
+      .stat:hover{border-color:var(--border-2);transform:translateY(-2px)}
+      .stat-value{font-size:2.5rem;font-weight:600;letter-spacing:-.04em;line-height:1;transition:color .3s ease}
+      .stat:hover .stat-value{color:var(--accent)}
       .stat-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-2);margin-top:8px}
       .canvas-wrap{border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);background:#0a0a0a;margin-bottom:32px}
       #flockCanvas{width:100%;height:420px;display:block}
@@ -663,22 +667,29 @@ function layout(title: string, body: string): string {
       textarea{min-height:120px;resize:vertical}
       label{display:grid;gap:8px}
       form{display:grid;gap:16px}
-      .badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:.75rem;font-weight:500}
-      .badge-pending{background:rgba(245,158,11,.15);color:#f59e0b}
-      .badge-approved{background:rgba(34,197,94,.15);color:#4ade80}
-      .badge-rejected{background:rgba(239,68,68,.15);color:#f87171}
+      .badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:.75rem;font-weight:500;transition:all .3s ease}
+      .badge-pending{background:rgba(245,158,11,.15);color:#f59e0b;box-shadow:0 0 0 rgba(245,158,11,.4);animation:pulse 2s ease-in-out infinite}
+      .badge-approved{background:rgba(34,197,94,.15);color:#4ade80;box-shadow:0 0 0 rgba(34,197,94,.4)}
+      .badge-rejected{background:rgba(239,68,68,.15);color:#f87171;box-shadow:0 0 0 rgba(239,68,68,.4)}
       .badge-kun{background:rgba(255,255,255,.06);color:var(--text-2)}
-      .badge-peng{background:rgba(245,158,11,.1);color:#f59e0b}
+      .badge-peng{background:rgba(245,158,11,.1);color:#f59e0b;animation:pulse 2s ease-in-out infinite}
       .badge-roost{background:rgba(255,255,255,.06);color:var(--text-2)}
-      .run-card{position:relative;padding-left:31px}
-      .run-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--radius-lg) 0 0 var(--radius-lg)}
-      .run-card.pending::before{background:#f59e0b}
-      .run-card.approved::before{background:#4ade80}
-      .run-card.rejected::before{background:#f87171}
+      @keyframes pulse{0%,100%{box-shadow:0 0 0 0 currentColor}50%{box-shadow:0 0 8px 2px currentColor}}
+      .run-card{position:relative;padding-left:31px;transition:all .3s ease;overflow:hidden}
+      .run-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--radius-lg) 0 0 var(--radius-lg);transition:width .3s ease}
+      .run-card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 0%,rgba(255,255,255,.05) 45%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.05) 55%,transparent 100%);transform:translateX(-100%);transition:transform .6s ease}
+      .run-card:hover::after{transform:translateX(100%)}
+      .run-card:hover{transform:translateY(-2px);border-color:var(--border-2)}
+      .run-card:hover::before{width:5px}
+      .run-card.pending::before{background:#f59e0b;box-shadow:0 0 12px rgba(245,158,11,.4)}
+      .run-card.approved::before{background:#4ade80;box-shadow:0 0 12px rgba(74,222,128,.4)}
+      .run-card.rejected::before{background:#f87171;box-shadow:0 0 12px rgba(248,113,113,.4)}
       .run-card.not_required::before{background:var(--border-2)}
       code{font-family:monospace;font-size:.875em;background:var(--surface-2);padding:2px 6px;border-radius:4px}
       .empty{padding:48px;text-align:center;color:var(--text-2);border:1px dashed var(--border);border-radius:var(--radius-lg)}
       @keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+      body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 30%,rgba(245,158,11,.03),transparent 50%),radial-gradient(circle at 80% 70%,rgba(245,158,11,.02),transparent 50%);animation:breathe 8s ease-in-out infinite;z-index:-1}
+      @keyframes breathe{0%,100%{opacity:.3}50%{opacity:.6}}
       .card,.run-card{animation:riseIn .3s ease-out both}
       @media(max-width:768px){.grid-2,.grid-3,.grid-4,.grid-auto{grid-template-columns:1fr}#flockCanvas{height:320px}}
     </style>
@@ -694,6 +705,33 @@ function layout(title: string, body: string): string {
         window.flockCanvas.updateState({ mode: 'Kun', agentCount: 5 });
         window.flockCanvas.start();
       }
+
+      // Animate stat numbers counting up
+      function animateValue(element, start, end, duration) {
+        const range = end - start;
+        const increment = range / (duration / 16);
+        let current = start;
+        const timer = setInterval(() => {
+          current += increment;
+          if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+            element.textContent = Math.round(end);
+            clearInterval(timer);
+          } else {
+            element.textContent = Math.round(current);
+          }
+        }, 16);
+      }
+
+      // Animate all stat values on page load
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.stat-value').forEach((el, index) => {
+          const finalValue = parseInt(el.textContent) || 0;
+          el.textContent = '0';
+          setTimeout(() => {
+            animateValue(el, 0, finalValue, 800);
+          }, index * 100);
+        });
+      });
     </script>
   </body>
 </html>`;
