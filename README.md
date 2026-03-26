@@ -26,10 +26,12 @@ Unlike traditional frameworks with hardcoded workflows, Kunpeng lets agents self
 # Install dependencies
 corepack pnpm install
 
-# Run interactive demo with visualization
-corepack pnpm dashboard:demo
+# Run minimal example (see output in 5 seconds)
+corepack pnpm quickstart
 
-# Open http://localhost:3000 to see the flock in action
+# Or run interactive demo with visualization
+corepack pnpm dashboard:demo
+# Open http://localhost:3100 to see the flock in action
 ```
 
 ---
@@ -98,6 +100,35 @@ await engine.run({ idea: "..." })
 - System resets for next cycle
 
 > 💡 **Deep dive:** Read the [Design Philosophy](./docs/PHILOSOPHY.md) to understand the "why" behind these choices.
+
+**The entire mode transition logic is ~90 lines of pure TypeScript:**
+
+```typescript
+class ModeCoordinator {
+  private mode: Mode = "kun";
+
+  public update(signals: ModeSignals): ModeTransitionResult | null {
+    const from = this.mode;
+
+    if (from === "kun" && shouldEnterPeng(signals)) {
+      this.mode = "peng";
+    } else if (from === "peng" && shouldEnterRoost(signals)) {
+      this.mode = "roost";
+    }
+
+    return from !== this.mode ? { from, to: this.mode, reason: "..." } : null;
+  }
+}
+
+function shouldEnterPeng(s: ModeSignals): boolean {
+  return s.reworkOpen > 0 ||
+         s.externalActionPending ||
+         s.dependencyDensity >= 0.9 ||
+         s.crossAgentHandoffs >= 3;
+}
+```
+
+No heavy state machine libraries. No magic. Just clear logic you can read and understand.
 
 ---
 

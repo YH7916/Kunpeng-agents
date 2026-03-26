@@ -24,7 +24,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@kunpeng/shared": "workspace:*",
-    "xstate": "^5.23.0"
+    "@kunpeng/shared": "workspace:*"
   }
 }

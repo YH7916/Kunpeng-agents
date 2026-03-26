@@ -53,9 +53,6 @@ importers:
       '@kunpeng/shared':
         specifier: workspace:*
         version: link:../shared
-      xstate:
-        specifier: ^5.23.0
-        version: 5.29.0
 
   packages/openclaw-plugin:
     dependencies:
@@ -798,9 +795,6 @@ packages:
     engines: {node: '>=8'}
     hasBin: true
 
-  xstate@5.29.0:
-    resolution: {integrity: sha512-p0hiOPhhBgXn29t18zDScaN95+y1MAu1Pz5Z2IduCuOUh+d3RqJO7fmexbuQ6rlwFNgYFeXvFsFeiuiAiH3mhg==}
-
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
@@ -1404,7 +1398,5 @@ snapshots:
     dependencies:
       siginfo: 2.0.0
       stackback: 0.0.2
-
-  xstate@5.29.0: {}
 
   zod@3.25.76: {}

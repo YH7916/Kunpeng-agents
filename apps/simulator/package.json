@@ -8,7 +8,8 @@
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
     "dev": "tsx src/index.ts",
-    "simulate": "tsx src/index.ts"
+    "simulate": "tsx src/index.ts",
+    "quickstart": "tsx src/quickstart.ts"
   },
   "dependencies": {
     "@kunpeng/core": "workspace:*",

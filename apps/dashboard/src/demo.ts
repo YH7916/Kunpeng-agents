@@ -1,3 +1,4 @@
+import { createServer as createNetServer } from "node:net";
 import { parseArgs } from "node:util";
 
 import { registerKunpengPlugin } from "@kunpeng/openclaw-plugin";
@@ -34,6 +35,31 @@ function parseCli() {
   };
 }
 
+async function isPortFree(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const probe = createNetServer();
+
+    probe.once("error", () => {
+      resolve(false);
+    });
+
+    probe.listen(port, () => {
+      probe.close(() => resolve(true));
+    });
+  });
+}
+
+async function resolveAvailablePort(preferredPort: number, maxOffset = 20): Promise<number> {
+  for (let offset = 0; offset <= maxOffset; offset += 1) {
+    const candidate = preferredPort + offset;
+    if (await isPortFree(candidate)) {
+      return candidate;
+    }
+  }
+
+  throw new Error(`No available port found in range ${preferredPort}-${preferredPort + maxOffset}.`);
+}
+
 const cli = parseCli();
 const plugin = registerKunpengPlugin({
   dataDir: cli.dataDir,
@@ -64,16 +90,30 @@ if (existingRuns.length === 0 || cli.reseed) {
   console.log("Pass --reseed to append a fresh showcase set.");
 }
 
-const baseUrl = `http://localhost:${cli.port}`;
-console.log(`Opening demo dashboard on ${baseUrl}`);
+async function main(): Promise<void> {
+  const port = await resolveAvailablePort(cli.port);
 
-for (const link of buildShowcaseLinks(showcaseRuns, baseUrl)) {
-  console.log(`${link.label}: ${link.url}`);
-  console.log(`  ${link.note}`);
+  if (port !== cli.port) {
+    console.log(`Port ${cli.port} is busy, switched to ${port}.`);
+  }
+
+  const baseUrl = `http://localhost:${port}`;
+  console.log(`Opening demo dashboard on ${baseUrl}`);
+
+  for (const link of buildShowcaseLinks(showcaseRuns, baseUrl)) {
+    console.log(`${link.label}: ${link.url}`);
+    console.log(`  ${link.note}`);
+  }
+
+  startDashboardServer({
+    dataDir: cli.dataDir,
+    plugin,
+    port,
+  });
 }
 
-startDashboardServer({
-  dataDir: cli.dataDir,
-  plugin,
-  port: cli.port,
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`Failed to start dashboard demo: ${message}`);
+  process.exitCode = 1;
 });

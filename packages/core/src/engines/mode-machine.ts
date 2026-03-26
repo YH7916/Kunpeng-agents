@@ -1,5 +1,3 @@
-import { assign, createActor, setup } from "xstate";
-
 import type { Mode } from "@kunpeng/shared";
 
 export interface ModeSignals {
@@ -16,15 +14,6 @@ export interface ModeTransitionResult {
   to: Mode;
   reason: string;
 }
-
-interface ModeContext {
-  reason: string;
-}
-
-type ModeEvent = {
-  type: "signals.updated";
-  signals: ModeSignals;
-};
 
 function shouldEnterPeng(signals: ModeSignals): boolean {
   return (
@@ -63,81 +52,31 @@ function describeRoostReason(signals: ModeSignals): string {
   return "关键收敛动作已经完成，系统开始归巢。";
 }
 
-const modeMachine = setup({
-  types: {
-    context: {} as ModeContext,
-    events: {} as ModeEvent,
-    input: {} as { initialReason: string },
-  },
-}).createMachine({
-  id: "kunpeng-mode",
-  context: ({ input }) => ({
-    reason: input.initialReason,
-  }),
-  initial: "kun",
-  states: {
-    kun: {
-      on: {
-        "signals.updated": {
-          guard: ({ event }) => shouldEnterPeng(event.signals),
-          target: "peng",
-          actions: assign({
-            reason: ({ event }) => describePengReason(event.signals),
-          }),
-        },
-      },
-    },
-    peng: {
-      on: {
-        "signals.updated": {
-          guard: ({ event }) => shouldEnterRoost(event.signals),
-          target: "roost",
-          actions: assign({
-            reason: ({ event }) => describeRoostReason(event.signals),
-          }),
-        },
-      },
-    },
-    roost: {},
-  },
-});
-
 export class ModeCoordinator {
-  private readonly actor = createActor(modeMachine, {
-    input: {
-      initialReason: "Run starts in Kun mode.",
-    },
-  });
-
-  public constructor() {
-    this.actor.start();
-  }
+  private mode: Mode = "kun";
+  private reason = "Run starts in Kun mode.";
 
   public getMode(): Mode {
-    return this.actor.getSnapshot().value as Mode;
+    return this.mode;
   }
 
   public update(signals: ModeSignals): ModeTransitionResult | null {
-    const before = this.actor.getSnapshot();
-    const from = before.value as Mode;
+    const from = this.mode;
 
-    this.actor.send({
-      type: "signals.updated",
-      signals,
-    });
+    if (from === "kun" && shouldEnterPeng(signals)) {
+      this.mode = "peng";
+      this.reason = describePengReason(signals);
+    } else if (from === "peng" && shouldEnterRoost(signals)) {
+      this.mode = "roost";
+      this.reason = describeRoostReason(signals);
+    }
 
-    const after = this.actor.getSnapshot();
-    const to = after.value as Mode;
+    const to = this.mode;
 
     if (from === to) {
       return null;
     }
 
-    return {
-      from,
-      to,
-      reason: after.context.reason,
-    };
+    return { from, to, reason: this.reason };
   }
 }
-

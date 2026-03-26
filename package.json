@@ -21,7 +21,8 @@
     "simulate": "corepack pnpm --filter @kunpeng/simulator simulate",
     "dashboard": "corepack pnpm --filter @kunpeng/dashboard dev",
     "dashboard:seed": "corepack pnpm --filter @kunpeng/dashboard seed",
-    "dashboard:demo": "corepack pnpm --filter @kunpeng/dashboard demo"
+    "dashboard:demo": "corepack pnpm --filter @kunpeng/dashboard demo",
+    "quickstart": "corepack pnpm --filter @kunpeng/simulator quickstart"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",
