@@ -24,21 +24,6 @@ importers:
         specifier: ^3.2.4
         version: 3.2.4(@types/node@25.5.0)(tsx@4.21.0)
 
-  apps/dashboard:
-    dependencies:
-      '@kunpeng/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@kunpeng/openclaw-plugin':
-        specifier: workspace:*
-        version: link:../../packages/openclaw-plugin
-      '@kunpeng/playwright-adapter':
-        specifier: workspace:*
-        version: link:../../packages/playwright-adapter
-      '@kunpeng/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
-
   apps/simulator:
     dependencies:
       '@kunpeng/core':
@@ -47,6 +32,32 @@ importers:
       '@kunpeng/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+
+  packages/agent-client:
+    dependencies:
+      '@kunpeng/core':
+        specifier: workspace:*
+        version: link:../core
+      ws:
+        specifier: ^8.18.0
+        version: 8.20.0
+    devDependencies:
+      '@types/ws':
+        specifier: ^8.5.13
+        version: 8.18.1
+
+  packages/coordination-server:
+    dependencies:
+      '@kunpeng/core':
+        specifier: workspace:*
+        version: link:../core
+      ws:
+        specifier: ^8.18.0
+        version: 8.20.0
+    devDependencies:
+      '@types/ws':
+        specifier: ^8.5.13
+        version: 8.18.1
 
   packages/core:
     dependencies:
@@ -382,6 +393,9 @@ packages:
 
   '@types/node@25.5.0':
     resolution: {integrity: sha512-jp2P3tQMSxWugkCUKLRPVUpGaL5MVFwF8RDuSRztfwgN1wmqJeMSbKlnEtQqU8UrhTmzEmZdu2I6v2dpp7XIxw==}
+
+  '@types/ws@8.18.1':
+    resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
 
   '@vitest/expect@3.2.4':
     resolution: {integrity: sha512-Io0yyORnB6sikFlt8QW5K7slY4OjqNX9jmJQ02QDda8lyM6B5oNgVWoSoKPac8/kgnCUzuHQKrSLtu/uOqqrig==}
@@ -795,6 +809,18 @@ packages:
     engines: {node: '>=8'}
     hasBin: true
 
+  ws@8.20.0:
+    resolution: {integrity: sha512-sAt8BhgNbzCtgGbt2OxmpuryO63ZoDk/sqaB/znQm94T4fCEsy/yV+7CdC1kJhOU9lboAEU7R3kquuycDoibVA==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
@@ -979,6 +1005,10 @@ snapshots:
   '@types/node@25.5.0':
     dependencies:
       undici-types: 7.18.2
+
+  '@types/ws@8.18.1':
+    dependencies:
+      '@types/node': 25.5.0
 
   '@vitest/expect@3.2.4':
     dependencies:
@@ -1398,5 +1428,7 @@ snapshots:
     dependencies:
       siginfo: 2.0.0
       stackback: 0.0.2
+
+  ws@8.20.0: {}
 
   zod@3.25.76: {}
