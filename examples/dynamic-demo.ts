@@ -1,11 +1,11 @@
 #!/usr/bin/env tsx
 import { KunpengCoordinator } from "../packages/core/src/coordination/index.js";
 
-console.log("🦅 Kunpeng Dynamic Coordination Demo\n");
+console.log("🦅 Kunpeng 动态协调演示\n");
 
 const coordinator = new KunpengCoordinator();
 
-console.log("📝 Registering agents...");
+console.log("📝 注册 Agents...");
 coordinator.registerAgent({
   id: "researcher",
   canProduce: ["research_report", "data_analysis"],
@@ -27,7 +27,7 @@ coordinator.registerAgent({
   reliability: 0.8,
 });
 
-console.log("✓ 3 agents registered\n");
+console.log("✓ 已注册 3 个 Agents\n");
 
 console.log("🐟 Kun Form — 分散探索");
 coordinator.addArtifact({
@@ -43,8 +43,8 @@ let broadcast = coordinator.tick({
   externalActionPending: false,
 });
 
-console.log(`   Form: ${broadcast.currentForm}`);
-console.log(`   Lead: ${broadcast.leadWing || "none"}\n`);
+console.log(`   形态: ${broadcast.currentForm}`);
+console.log(`   领翼: ${broadcast.leadWing || "无"}\n`);
 
 coordinator.addArtifact({
   id: "report-001",
@@ -68,25 +68,25 @@ broadcast = coordinator.tick({
 });
 
 console.log("⚡ 压力上升，形变触发");
-console.log(`   Form: ${broadcast.currentForm}`);
-console.log(`   Lead: ${broadcast.leadWing || "none"}`);
+console.log(`   形态: ${broadcast.currentForm}`);
+console.log(`   领翼: ${broadcast.leadWing || "无"}`);
 
 if (broadcast.leadWing) {
   const leadSignal = broadcast.signals.find((s) => s.agentId === broadcast.leadWing);
   if (leadSignal) {
-    console.log(`   Reason: ${leadSignal.reason}`);
-    console.log(`   Centrality: ${leadSignal.centrality}`);
+    console.log(`   原因: ${leadSignal.reason}`);
+    console.log(`   中心性: ${leadSignal.centrality}`);
   }
 }
 
 console.log("\n🦅 Peng Form — 阵型涌现");
-console.log("   Coordination signals:");
+console.log("   协调信号:");
 for (const signal of broadcast.signals) {
   if (signal.centrality > 0 || signal.pressure > 0) {
-    console.log(`   - ${signal.agentId}: centrality=${signal.centrality}, pressure=${signal.pressure}`);
+    console.log(`   - ${signal.agentId}: 中心性=${signal.centrality}, 压力=${signal.pressure}`);
   }
 }
 
-console.log("\n✓ Dynamic coordination working!");
-console.log("✓ No hardcoded actors, no fixed workflow");
-console.log("✓ Lead wing emerged from dependency graph");
+console.log("\n✓ 动态协调运行成功！");
+console.log("✓ 无硬编码角色，无固定工作流");
+console.log("✓ 领翼从依赖图中自然涌现");
