@@ -1,6 +1,6 @@
 import { KunpengAgentClient } from "../../../../packages/agent-client/src/index.js";
 import type { CoordinationBroadcast } from "../../../../packages/core/src/index.js";
-import { formatAgentSignal } from "../utils/format.js";
+import { formatAgentEvaluation } from "../utils/format.js";
 import { blue } from "../utils/colors.js";
 
 export async function listAgents(serverUrl: string = "ws://localhost:8080"): Promise<void> {
@@ -22,12 +22,12 @@ export async function listAgents(serverUrl: string = "ws://localhost:8080"): Pro
     client.onCoordinationUpdate((broadcast: CoordinationBroadcast) => {
       clearTimeout(timeout);
 
-      if (broadcast.signals.length === 0) {
+      if (broadcast.electionResult.evaluations.length === 0) {
         console.log("  (暂无已连接的 Agent)");
       } else {
-        for (const signal of broadcast.signals) {
-          const isLeadWing = broadcast.leadWing === signal.agentId;
-          console.log(formatAgentSignal(signal, isLeadWing));
+        for (const evaluation of broadcast.electionResult.evaluations) {
+          const isLeadWing = broadcast.leadWing?.agentId === evaluation.agentId;
+          console.log(formatAgentEvaluation(evaluation, isLeadWing));
         }
       }
 

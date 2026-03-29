@@ -1,4 +1,4 @@
-import type { CoordinationSignal } from "../../../../packages/core/src/index.js";
+import type { LeadElectionResult } from "../../../../packages/core/src/index.js";
 import { green, yellow } from "./colors.js";
 
 export function formatForm(form: "kun" | "peng" | "roost"): string {
@@ -11,15 +11,15 @@ export function formatForm(form: "kun" | "peng" | "roost"): string {
   return `${icons[form]} ${names[form]}`;
 }
 
-export function formatAgentSignal(
-  signal: CoordinationSignal,
+export function formatAgentEvaluation(
+  evaluation: LeadElectionResult["evaluations"][0],
   isLeadWing: boolean
 ): string {
   const badge = isLeadWing ? yellow(" [领翼]") : "";
-  const id = signal.agentId.padEnd(20);
-  const centrality = `中心性: ${signal.centrality.toFixed(1)}`;
-  const pressure = `压力: ${signal.pressure.toFixed(1)}`;
-  return `  ${green("✓")} ${id} ${centrality}  ${pressure}${badge}`;
+  const id = evaluation.agentId.padEnd(20);
+  const score = `得分: ${evaluation.score.toFixed(1)}`;
+  const reasons = evaluation.reasons.length > 0 ? ` (${evaluation.reasons.join(", ")})` : "";
+  return `  ${green("✓")} ${id} ${score}${reasons}${badge}`;
 }
 
 export function formatTimestamp(): string {

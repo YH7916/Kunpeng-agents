@@ -1,5 +1,14 @@
 export { KunpengCoordinator } from "./kunpeng-coordinator.js";
-export type { CoordinationBroadcast, SuggestedAction } from "./kunpeng-coordinator.js";
+export type { CoordinationBroadcast, SuggestedAction, PressureSignals } from "./kunpeng-coordinator.js";
 export type { AgentCapability, RegisteredAgent } from "./agent-capability.js";
 export type { ArtifactNode } from "./dependency-graph.js";
-export type { CoordinationSignal, PressureSignals } from "./lead-wing-elector.js";
+export type { LeadElectionResult, LeadElectionInput, LeadTransition } from "./lead-election.js";
+export type { ModeSignals, ModeTransitionResult } from "./mode-machine.js";
+export { GateManager } from "./gate-manager.js";
+export type { Gate, GateType, GateStatus } from "./gate-manager.js";
+export { IdempotencyRegistry, DEFAULT_RETRY_POLICY } from "./idempotency.js";
+export type { IdempotentTask, RetryPolicy, TaskStatus } from "./idempotency.js";
+export { TerminationManager, DEFAULT_TERMINATION_POLICY } from "./termination.js";
+export type { TerminationPolicy, TerminationResult, TerminationReason } from "./termination.js";
+export { HeartbeatMonitor } from "./heartbeat.js";
+export type { HeartbeatRecord } from "./heartbeat.js";

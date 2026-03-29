@@ -1,5 +1,5 @@
 import type { Run, SystemEvent } from "@kunpeng/shared";
-import type { Gate } from "../governance/gate-manager.js";
+import type { Gate } from "../coordination/gate-manager.js";
 
 export interface ClawMetrics {
   clawId: string;

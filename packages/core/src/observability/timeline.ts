@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { SystemEvent } from "@kunpeng/shared";
-import type { Gate } from "../governance/gate-manager.js";
+import type { Gate } from "../coordination/gate-manager.js";
 
 export type TimelineEventType =
   | "artifact_created"

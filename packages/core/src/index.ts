@@ -4,7 +4,7 @@ export type { ReplayPayload, TimelineEntry } from "./replay/build-replay.js";
 export { InMemoryBlackboard } from "./runtime/blackboard.js";
 export type { Blackboard } from "./runtime/blackboard.js";
 
-// New coordination API
+// Coordination
 export { KunpengCoordinator } from "./coordination/index.js";
 export type {
   CoordinationBroadcast,
@@ -12,15 +12,14 @@ export type {
   AgentCapability,
   RegisteredAgent,
   ArtifactNode,
-  CoordinationSignal,
   PressureSignals,
+  LeadElectionResult,
+  ModeSignals,
 } from "./coordination/index.js";
 
-// Governance
-export { GateManager } from "./governance/gate-manager.js";
-export type { Gate, GateType, GateStatus } from "./governance/gate-manager.js";
-
-// Coordination reliability
+// Governance & reliability
+export { GateManager } from "./coordination/gate-manager.js";
+export type { Gate, GateType, GateStatus } from "./coordination/gate-manager.js";
 export { IdempotencyRegistry, DEFAULT_RETRY_POLICY } from "./coordination/idempotency.js";
 export type { IdempotentTask, RetryPolicy, TaskStatus } from "./coordination/idempotency.js";
 export { TerminationManager, DEFAULT_TERMINATION_POLICY } from "./coordination/termination.js";

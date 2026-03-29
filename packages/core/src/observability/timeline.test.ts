@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { TimelineBuilder } from "./timeline.js";
 import type { SystemEvent } from "@kunpeng/shared";
-import type { Gate } from "../governance/gate-manager.js";
+import type { Gate } from "../coordination/gate-manager.js";
 
 function makeEvent(runId: string, type: SystemEvent["type"], payload: Record<string, unknown> = {}): SystemEvent {
   return {

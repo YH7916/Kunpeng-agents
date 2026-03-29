@@ -1,9 +1,9 @@
 import type { LeadWing } from "@kunpeng/shared";
 
-import { executePlannedAction } from "../actors/index.js";
-import { LeadElectionEngine, type LeadElectionResult } from "../engines/lead-election.js";
-import { ModeCoordinator, type ModeSignals } from "../engines/mode-machine.js";
-import { RoutingEngine } from "../engines/routing-engine.js";
+import { executePlannedAction } from "../execution/actors.js";
+import { LeadElectionEngine, type LeadElectionResult } from "../coordination/lead-election.js";
+import { ModeCoordinator, type ModeSignals } from "../coordination/mode-machine.js";
+import { RoutingEngine } from "../execution/router.js";
 import { buildReplay, type ReplayPayload } from "../replay/build-replay.js";
 import { InMemoryBlackboard, type Blackboard } from "../runtime/blackboard.js";
 import { finalizeApprovedRun, finalizeRejectedRun } from "./run-finalizer.js";

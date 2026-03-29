@@ -1,11 +1,14 @@
+import type { LeadWing } from "@kunpeng/shared";
+
 import type { AgentCapability, RegisteredAgent } from "./agent-capability.js";
 import { DependencyGraph, type ArtifactNode } from "./dependency-graph.js";
-import { LeadWingElector, type CoordinationSignal, type PressureSignals } from "./lead-wing-elector.js";
+import { LeadElectionEngine, type LeadElectionResult } from "./lead-election.js";
+import { ModeCoordinator, type ModeSignals } from "./mode-machine.js";
 
 export interface CoordinationBroadcast {
   currentForm: "kun" | "peng" | "roost";
-  leadWing?: string | undefined;
-  signals: CoordinationSignal[];
+  leadWing?: LeadWing | undefined;
+  electionResult: LeadElectionResult;
   suggestedActions: SuggestedAction[];
 }
 
@@ -15,12 +18,17 @@ export interface SuggestedAction {
   priority: number;
 }
 
+export interface PressureSignals {
+  reworkOpen: number;
+  externalActionPending: boolean;
+}
+
 export class KunpengCoordinator {
   private agents = new Map<string, RegisteredAgent>();
   private graph = new DependencyGraph();
-  private elector = new LeadWingElector();
-  private currentForm: "kun" | "peng" | "roost" = "kun";
-  private currentLeadWing?: string | undefined;
+  private modeCoordinator = new ModeCoordinator();
+  private leadElectionEngine = new LeadElectionEngine();
+  private tickCount = 0;
 
   registerAgent(capability: AgentCapability): void {
     this.agents.set(capability.id, {
@@ -38,49 +46,77 @@ export class KunpengCoordinator {
   }
 
   tick(pressure: PressureSignals): CoordinationBroadcast {
-    // 计算每个 agent 的中心性
-    const centralities = new Map<string, number>();
-    for (const [id] of this.agents) {
-      centralities.set(id, this.graph.getCentrality(id));
-    }
+    this.tickCount++;
+    const nodes = this.graph.getNodes();
 
-    // 评选领翼
-    const agentList = Array.from(this.agents.values()).map((a) => ({
-      id: a.capability.id,
-      reliability: a.capability.reliability,
+    const modeSignals: ModeSignals = {
+      dependencyDensity: nodes.length > 0 ? this.graph.getEdges().length / nodes.length : 0,
+      crossAgentHandoffs: this.countCrossAgentHandoffs(),
+      reworkOpen: pressure.reworkOpen,
+      externalActionPending: pressure.externalActionPending,
+      publishApproved: false,
+      summaryWritten: false,
+    };
+
+    this.modeCoordinator.update(modeSignals);
+    const currentForm = this.modeCoordinator.getMode();
+
+    const artifacts = nodes.map(n => ({
+      id: n.id,
+      type: n.type as any,
+      producer: n.producer as any,
+      status: n.status === "pending" ? "created" : n.status === "approved" ? "approved" : "rejected",
+      runId: "distributed",
+      title: n.id,
+      payload: {},
+      parents: n.dependencies,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    } as any));
+
+    const edges = this.graph.getEdges().map(([from, to], i) => ({
+      id: `edge_${i}`,
+      runId: "distributed",
+      fromArtifactId: from,
+      toArtifactId: to,
+      edgeType: "derives" as const,
+      createdAt: new Date().toISOString(),
     }));
 
-    const signals = this.elector.evaluate(agentList, centralities, pressure);
-    const leadCandidate = signals.find((s) => s.shouldBeLeadWing);
-
-    // 更新形态
-    this.updateForm(pressure, leadCandidate);
+    const electionResult = this.leadElectionEngine.evaluate({
+      mode: currentForm,
+      artifacts,
+      edges,
+      tick: this.tickCount,
+      reworkOpen: pressure.reworkOpen,
+      externalActionPending: pressure.externalActionPending,
+    });
 
     return {
-      currentForm: this.currentForm,
-      leadWing: this.currentLeadWing,
-      signals,
-      suggestedActions: this.suggestActions(signals),
+      currentForm,
+      leadWing: electionResult.nextLead ?? undefined,
+      electionResult,
+      suggestedActions: this.buildSuggestedActions(electionResult),
     };
   }
 
-  private updateForm(pressure: PressureSignals, leadCandidate?: CoordinationSignal): void {
-    if (this.currentForm === "kun" && leadCandidate) {
-      this.currentForm = "peng";
-      this.currentLeadWing = leadCandidate.agentId;
-    } else if (this.currentForm === "peng" && !pressure.externalActionPending) {
-      this.currentForm = "roost";
-      this.currentLeadWing = undefined;
-    }
+  private countCrossAgentHandoffs(): number {
+    const nodes = this.graph.getNodes();
+    const producerById = new Map(nodes.map(n => [n.id, n.producer]));
+    return this.graph.getEdges().filter(([from, to]) => {
+      return producerById.get(from) !== producerById.get(to);
+    }).length;
   }
 
-  private suggestActions(signals: CoordinationSignal[]): SuggestedAction[] {
-    return signals
-      .filter((s) => s.centrality > 0 || s.pressure > 0)
-      .map((s) => ({
-        agentId: s.agentId,
+  private buildSuggestedActions(result: LeadElectionResult): SuggestedAction[] {
+    return result.evaluations
+      .filter(e => e.score > 0)
+      .slice(0, 3)
+      .map(e => ({
+        agentId: e.agentId,
         action: "continue",
-        priority: s.centrality + s.pressure,
+        priority: e.score,
       }));
   }
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { MetricsCollector } from "./metrics.js";
 import type { Run, SystemEvent } from "@kunpeng/shared";
-import type { Gate } from "../governance/gate-manager.js";
+import type { Gate } from "../coordination/gate-manager.js";
 
 function makeRun(id: string, mode = "kun"): Run {
   return {

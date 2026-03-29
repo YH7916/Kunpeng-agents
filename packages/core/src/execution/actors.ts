@@ -6,7 +6,7 @@ import {
   type Artifact,
 } from "@kunpeng/shared";
 
-import type { PlannedAction } from "../engines/routing-engine.js";
+import type { PlannedAction } from "./router.js";
 import type { Blackboard } from "../runtime/blackboard.js";
 import { finalizeApprovedRun } from "../services/run-finalizer.js";
 
