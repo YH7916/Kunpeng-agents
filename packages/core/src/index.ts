@@ -15,3 +15,27 @@ export type {
   CoordinationSignal,
   PressureSignals,
 } from "./coordination/index.js";
+
+// Governance
+export { GateManager } from "./governance/gate-manager.js";
+export type { Gate, GateType, GateStatus } from "./governance/gate-manager.js";
+
+// Coordination reliability
+export { IdempotencyRegistry, DEFAULT_RETRY_POLICY } from "./coordination/idempotency.js";
+export type { IdempotentTask, RetryPolicy, TaskStatus } from "./coordination/idempotency.js";
+export { TerminationManager, DEFAULT_TERMINATION_POLICY } from "./coordination/termination.js";
+export type { TerminationPolicy, TerminationResult, TerminationReason } from "./coordination/termination.js";
+export { HeartbeatMonitor } from "./coordination/heartbeat.js";
+export type { HeartbeatRecord } from "./coordination/heartbeat.js";
+
+// Runtime
+export { ContextManager } from "./runtime/context-manager.js";
+export type { ContextWindow } from "./runtime/context-manager.js";
+export { CheckpointManager } from "./runtime/checkpoint.js";
+export type { RunCheckpoint, CheckpointStorage } from "./runtime/checkpoint.js";
+
+// Observability
+export { MetricsCollector } from "./observability/metrics.js";
+export type { ClawMetrics, RunMetrics } from "./observability/metrics.js";
+export { TimelineBuilder } from "./observability/timeline.js";
+export type { TimelineEvent, TimelineEventType } from "./observability/timeline.js";

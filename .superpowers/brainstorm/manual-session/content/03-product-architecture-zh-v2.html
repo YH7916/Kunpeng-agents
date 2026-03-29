@@ -1,0 +1,87 @@
+<h2>Kunpeng 产品总体架构</h2>
+<p class="subtitle">推荐方向：本地优先、自托管、完全开源、双层产品面、以形态变化为核心</p>
+
+<div class="section">
+  <div class="label">产品层</div>
+  <div class="split">
+    <div class="mockup card" data-choice="任务台" onclick="toggleSelect(this)">
+      <div class="mockup-header">任务台 Mission Desk</div>
+      <div class="mockup-body">
+        <div class="mock-nav">任务发起 | 模板选择 | 运行记录 | 结果交付</div>
+        <div class="mock-content">
+          面向业务用户。提交任务、选择 flow 模板、查看进度、处理必要审批，并接收最终产物。
+        </div>
+      </div>
+    </div>
+    <div class="mockup card" data-choice="控制台" onclick="toggleSelect(this)">
+      <div class="mockup-header">控制台 Console</div>
+      <div class="mockup-body">
+        <div class="mock-nav">群体状态 | 形态变化 | Gate 治理 | 时间线回放</div>
+        <div class="mock-content">
+          面向操盘者与开发者。观察 agent 流动、claw 健康、阻塞工件、治理决策与系统形态变化。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">运行时内核</div>
+  <div class="mockup">
+    <div class="mockup-header">Kunpeng Core Runtime</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div class="placeholder">Run 管理器<br>创建、恢复、暂停、归档一次运行</div>
+        <div class="placeholder">工件图谱<br>保存事实、依赖、血缘、版本</div>
+        <div class="placeholder">事件总线<br>分发工件、Gate、模式变化事件</div>
+        <div class="placeholder">流动运行时<br>处理 fork、join、重试、超时、迁移</div>
+        <div class="placeholder">形态引擎<br>根据压力与结构变化切换系统形态</div>
+        <div class="placeholder">治理关卡<br>审批、安全、策略、发布前检查</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">执行边缘</div>
+  <div class="mockup">
+    <div class="mockup-header">Claw / Agent 适配层</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div class="placeholder">LLM Worker</div>
+        <div class="placeholder">浏览器 Claw</div>
+        <div class="placeholder">代码 Claw</div>
+        <div class="placeholder">文档 Claw</div>
+        <div class="placeholder">微信</div>
+        <div class="placeholder">飞书</div>
+        <div class="placeholder">Git / CI</div>
+        <div class="placeholder">自定义插件</div>
+      </div>
+      <p style="margin-top:12px;">这些适配器只是执行边缘，不是系统中心。它们声明能力、消费工件、汇报执行结果，并且可以被替换、迁移和扩容。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">核心判断</div>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>为什么改成形态变化</h4>
+      <ul>
+        <li>系统重点不是“谁当 leader”，而是“系统整体如何变形”</li>
+        <li>协调应表现为结构收敛、路由重排、上下文压缩，而不是角色晋升</li>
+        <li>更适合多 claw 协同，因为不依赖单点中心人格</li>
+        <li>产品观感会更独特，也更符合 Kunpeng 的哲学表达</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>因此明确放弃</h4>
+      <ul>
+        <li>不以“领袖推举”作为核心卖点</li>
+        <li>不把协调理解成选出一个永久或半永久 orchestrator</li>
+        <li>不让 UI 只围绕某个 agent 展开叙事</li>
+        <li>不把复杂系统退化成 leader-worker 模式</li>
+      </ul>
+    </div>
+  </div>
+</div>

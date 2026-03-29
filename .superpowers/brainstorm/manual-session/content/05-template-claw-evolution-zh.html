@@ -1,0 +1,105 @@
+<h2>Kunpeng 第 3 层：Flow 模板、Claw 接入协议、产品化演进</h2>
+<p class="subtitle">把“形态变化型多 Agent 架构”落成一个真正可接入、可扩展、可自托管的产品</p>
+
+<div class="section">
+  <div class="label">Flow 模板</div>
+  <div class="mockup">
+    <div class="mockup-header">Flow 不是死 DAG，而是带形态规则的运行模板</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div class="placeholder">输入契约<br>任务参数、素材、权限、约束</div>
+        <div class="placeholder">阶段定义<br>探索、生成、评审、发布、归档</div>
+        <div class="placeholder">能力需求<br>需要哪些 claw 类型和外部能力</div>
+        <div class="placeholder">形态规则<br>何时分散、何时汇聚、何时进入归巢</div>
+      </div>
+      <p style="margin-top:12px;">一个 Flow 模板描述的是“这类任务通常怎么运行”，而不是把每一步都写死。运行时仍然可以根据压力和工件结构动态变化。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Claw 接入协议</div>
+  <div class="mockup">
+    <div class="mockup-header">所有执行节点都通过统一协议接入</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+        <div class="placeholder">注册<br>声明 id、类型、能力、资源、可靠性</div>
+        <div class="placeholder">认领<br>订阅可处理的工件或阶段</div>
+        <div class="placeholder">执行<br>接收任务上下文并产出工件</div>
+        <div class="placeholder">回报<br>状态、日志、指标、失败原因</div>
+        <div class="placeholder">退场<br>断开、迁移、重试、接管</div>
+      </div>
+      <p style="margin-top:12px;">这意味着浏览器 claw、代码 claw、文档 claw、消息 claw、本地 worker、本地模型进程，都用同一套握手方式接入 Kunpeng。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">控制台信息架构</div>
+  <div class="split">
+    <div class="mockup">
+      <div class="mockup-header">任务台</div>
+      <div class="mockup-body">
+        <ul>
+          <li>创建任务</li>
+          <li>选择 Flow 模板</li>
+          <li>查看运行进度</li>
+          <li>处理审批与人工输入</li>
+          <li>获取最终交付物</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">控制台</div>
+      <div class="mockup-body">
+        <ul>
+          <li>Run 图谱与当前形态</li>
+          <li>工件流与阻塞点</li>
+          <li>Claw 健康、吞吐、失败率</li>
+          <li>Gate 状态、人工介入点</li>
+          <li>回放、日志、版本对比</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">参考成熟轮子</div>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>建议借鉴</h4>
+      <ul>
+        <li>Temporal / LangGraph：durable run、checkpoint、人工中断恢复</li>
+        <li>n8n：节点接入、模板市场、自托管产品壳</li>
+        <li>Dapr：状态、事件、actor、服务边界</li>
+        <li>MiroFish：产品叙事、系统感、可视化世界观包装</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Kunpeng 需要自己定义</h4>
+      <ul>
+        <li>形态变化如何驱动调度策略</li>
+        <li>工件优先而非消息优先的核心模型</li>
+        <li>任务台 / 控制台的双层产品体验</li>
+        <li>多 claw 流动系统的哲学与操作语言</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">现有仓库的演进路径</div>
+  <div class="mockup">
+    <div class="mockup-header">从现在的 repo 到产品版 Kunpeng</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div class="placeholder">第 1 步<br>把 coordinator 升级成真正的 runtime core</div>
+        <div class="placeholder">第 2 步<br>把 simulator 改成 Flow 模板演示器</div>
+        <div class="placeholder">第 3 步<br>把 CLI 升级成 server + task + claw 管理入口</div>
+        <div class="placeholder">第 4 步<br>新增本地 Web 控制台，形成任务台 + 控制台双面产品</div>
+      </div>
+      <p style="margin-top:12px;">现有的 <code>packages/core</code> 可以保留为内核雏形，<code>coordination-server</code> 与 <code>agent-client</code> 会演进成标准接入层，<code>simulator</code> 不再只是 demo，而是最小可运行的 Flow 示例集。</p>
+    </div>
+  </div>
+</div>

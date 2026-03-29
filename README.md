@@ -1,203 +1,167 @@
-# Kunpeng 🦅
+# Kunpeng
 
 > 北冥有鱼，其名为鲲。化而为鸟，其名为鹏。
->
-> *In the Northern Ocean there is a fish, called the Kun. It transforms into a bird, called the Peng.*
 
-**A multi-agent system that transforms like the Kunpeng — coordination emerges from pressure, not from design.**
+**Kunpeng is an artifact-first multi-agent coordination system where leadership emerges from task pressure instead of being hardcoded up front.**
 
----
+It is not an "AI company simulator" and it is not a free-chat swarm.
 
-## The Core Idea
+Kunpeng focuses on two things:
 
-Most multi-agent systems use office metaphors: managers, workers, handoffs.
+- Artifacts move on a blackboard instead of agents talking endlessly.
+- A temporary lead wing appears only when dependency pressure makes stronger coordination necessary.
 
-Kunpeng uses a **natural metaphor**: a flock that forms and dissolves based on environmental pressure.
+## Why It Exists
 
-**不让 Agent 闲聊，让工件流动**
-Artifacts flow on a blackboard. No chat history.
+Most multi-agent projects optimize for agent roles, prompts, and handoffs.
 
-**不把中枢写死，让中枢涌现**
-Lead wing emerges from dependency structure, not from hierarchy.
+Kunpeng asks a different question:
 
----
+> When task pressure changes, should the system itself change form?
 
-## Three Forms
+That produces three forms:
 
-### 🐟 Kun Form — Distributed Sensing
+- `Kun`: distributed sensing and exploration
+- `Peng`: temporary convergence around a lead wing
+- `Roost`: dissolution, archival, and replay
 
-Agents explore independently. Artifacts accumulate. No center yet.
+## What You Can Run Today
 
-### 🦅 Peng Form — Emergent Formation
+The repository currently has two runnable surfaces:
 
-Pressure rises. Dependencies tighten. A lead wing emerges at the dependency center.
+- A **narrow transformation workflow** for `idea -> brief -> spec -> critique -> launch_pack -> publish_action -> run_summary`
+- A **dynamic coordination surface** where external agents register, report artifacts, and receive coordination broadcasts
 
-### 🏠 Roost Form — Natural Dissolution
-
-Task complete. Formation dissolves. Run archived for replay.
-
-**Transformation is not choice. It's response to pressure.**
-
----
-
-## Quick Start
+### 1. Run The Narrow Workflow
 
 ```bash
-# Install dependencies
 corepack pnpm install
-
-# Run a simple workflow
 corepack pnpm simulate
+```
 
-# With SQLite persistence
+With SQLite persistence:
+
+```bash
 corepack pnpm simulate -- --db ./.data/kunpeng.db
+```
 
-# Specify publish target
+With a publish target:
+
+```bash
 corepack pnpm simulate -- --target local-demo
 ```
 
----
+### 2. Run The Distributed Coordination Demo
 
-## How Lead Wing Emerges
-
-Lead wing is not elected. It's **pushed to that position by the dependency graph.**
-
-When an agent sits at the center of artifact dependencies, it naturally becomes the coordination point.
-
-When dependencies shift, the lead wing shifts. Automatically.
-
-```typescript
-// Lead election based on dependency centrality
-function scoreAgent(agent, artifacts, edges) {
-  const centrality = countLinkedEdges(agent, edges);
-  const reworkPressure = agent === 'composer' && hasRework ? 1.8 : 0;
-  const externalIo = agent === 'envoy' && needsPublish ? 2.8 : 0;
-
-  return centrality + reworkPressure + externalIo + reliability - churnPenalty;
-}
+```bash
+corepack pnpm demo:distributed
 ```
 
-No voting. Just physics.
+This starts a local coordination server, connects three sample agents, and shows:
 
----
+- `Kun` before dependencies tighten
+- `Peng` when `server-agent` is pushed into the dependency center
+- `Roost` after the downstream document artifact lands
+
+If you want to run each process separately:
+
+```bash
+corepack pnpm demo:distributed:server
+corepack pnpm demo:distributed:wechat
+corepack pnpm demo:distributed:server-agent
+corepack pnpm demo:distributed:feishu
+```
+
+### 3. Run The Coordination CLI
+
+```bash
+corepack pnpm kunpeng help
+corepack pnpm kunpeng server start
+corepack pnpm kunpeng status
+corepack pnpm kunpeng watch
+```
 
 ## Architecture
 
-Kunpeng is not a single blackboard system. It's a **transformation engine** with multiple planes:
+Kunpeng is a hybrid system with multiple planes:
 
-**Blackboard Plane** — Artifact flow
-- Structured artifacts only (idea → brief → spec → critique → launch_pack → publish_action)
-- No chat history
-- Clear lineage
+- **Blackboard plane**: structured artifacts, lineage, replayable facts
+- **Execution plane**: actors or external agents consume and produce artifacts
+- **Coordination plane**: lead wing election based on dependency centrality and pressure
+- **Governance plane**: fixed gates that cannot be bypassed by emergent coordination
+- **Form plane**: `Kun -> Peng -> Roost`
 
-**Actor Plane** — Execution
-- Fixed roles: Scout, Composer, Critic, Envoy, Archivist
-- Subscribe to artifacts and events
-- Produce new artifacts
+Two implementation tracks currently coexist in the repo:
 
-**Coordination Plane** — Emergent leadership
-- Lead wing emerges in Peng form
-- Based on dependency centrality, rework pressure, external actions
-- Steps down when pressure drops
+- The **workflow engine** in `packages/core` and `apps/simulator`
+- The **coordination kernel** in `packages/core`, `packages/coordination-server`, and `packages/agent-client`
 
-**Governance Plane** — Fixed gates
-- Judge and Gatekeeper cannot be bypassed
-- Coordination can emerge,审查权不能涌现
-
-**Form Plane** — Transformation
-- Kun → Peng → Roost
-- Triggered by measurable pressure signals
-- Not a state machine, a natural response
-
----
-
-## Example: Watching the Transformation
-
-```
-$ corepack pnpm simulate
-
-Kun Form — Distributed sensing
-├─ scout: exploring idea space
-├─ composer: drafting initial structure
-└─ artifacts accumulating on blackboard
-
-⚡ Pressure rising: dependency density 0.92
-⚡ Transformation: Kun → Peng
-
-Peng Form — Formation emerges
-├─ lead wing: composer (score 3.8)
-│  └─ reason: at dependency center, rework pressure high
-├─ critic: reviewing spec
-└─ envoy: preparing publish action
-
-⚡ Lead wing shift: composer → envoy (score 4.2)
-   └─ reason: external action window opened
-
-⚡ Transformation: Peng → Roost
-
-Roost Form — Dissolution
-├─ publish completed
-├─ run archived
-└─ formation dissolved
-
-Mode journey: kun → peng → roost
-Lead history: composer(3.8) → envoy(4.2)
-```
-
----
-
-## Why Kunpeng Is Different
-
-| Approach | Coordination | Metaphor | What Changes |
-|----------|:------------:|----------|--------------|
-| LangGraph | Fixed graph | Assembly line | Nothing — workflow is hardcoded |
-| Swarm | Handoff rules | Office team | Who's talking — but structure stays same |
-| **Kunpeng** | **Emergent** | **Flock transformation** | **System form itself — Kun ↔ Peng ↔ Roost** |
-
-Most systems ask: "Who should do this task?"
-
-Kunpeng asks: "What form should the system take right now?"
-
----
+The workflow engine proves replayability and governance on a narrow path.
+The coordination kernel is the more general direction for dynamic multi-agent integration.
 
 ## Repository Structure
 
-```
+```text
 apps/
-  simulator/          # CLI workflow runner
+  kunpeng-cli/          coordination CLI
+  simulator/            runnable narrow workflow
 packages/
-  core/              # Transformation engine, lead election, blackboard
-  openclaw-plugin/   # OpenClaw integration layer
-  playwright-adapter/ # Browser automation adapter
-  shared/            # Shared schemas and types
+  agent-client/         websocket client for external agents
+  coordination-server/  broadcast-based coordination server
+  core/                 workflow engine, coordinator, lead election, replay
+  openclaw-plugin/      plugin and persisted run management
+  playwright-adapter/   browser automation adapter
+  shared/               schemas, contracts, constants
+examples/
+  distributed/          multi-agent coordination demo
 docs/
-  PHILOSOPHY.md      # Deep dive into the Kunpeng metaphor
-  ARCHITECTURE.md    # Technical architecture
+  ARCHITECTURE.md
+  REAL_ARCHITECTURE.md
+  PHILOSOPHY.md
 ```
 
----
+## What Makes Kunpeng Different
+
+| Approach | Coordination | Main Unit | What Changes |
+|----------|--------------|-----------|--------------|
+| Fixed workflow systems | predefined | tasks | almost nothing |
+| Free-chat swarms | conversational | messages | who talks |
+| Kunpeng | pressure-driven | artifacts | system form and temporary coordination center |
+
+The key idea is simple:
+
+- dynamic coordination is allowed
+- governance is not
+
+Or in one sentence:
+
+> Coordination can emerge. Review authority cannot.
+
+## Verification
+
+Verified locally on March 29, 2026:
+
+- `corepack pnpm typecheck` ✅
+- `corepack pnpm build` ✅
+- `corepack pnpm test` ✅
+- `corepack pnpm demo:distributed` ✅
 
 ## Current State
 
-The repository is a **runnable, replayable, demonstrable** transformation kernel.
+Kunpeng is best understood today as:
 
-Verification status:
-- `corepack pnpm typecheck` ✅
-- `corepack pnpm build` ✅
-- `corepack pnpm simulate` ✅
+- a **runnable transformation kernel**
+- a **replayable artifact-first workflow prototype**
+- an **early coordination control plane** for external agents
 
----
+It is not yet a full product shell with benchmarks, visual dashboards, or end-to-end deployment packaging.
 
-## Inspiration
+## Documentation
 
-- **Boids algorithm** — Complex flocking from simple local rules
-- **Blackboard architecture** — Shared knowledge space
-- **Actor model** — Message-driven coordination
-- **庄子《逍遥游》** — Transformation as natural response, not deliberate choice
-
-The Kun doesn't "decide" to become Peng. The pressure makes it inevitable.
-
----
+- [Architecture](./docs/ARCHITECTURE.md)
+- [Real Architecture Direction](./docs/REAL_ARCHITECTURE.md)
+- [Philosophy](./docs/PHILOSOPHY.md)
+- [Distributed Demo](./examples/distributed/README.md)
 
 ## License
 

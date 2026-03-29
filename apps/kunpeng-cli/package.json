@@ -1,0 +1,23 @@
+{
+  "name": "@kunpeng/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "kunpeng": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsup src/index.ts --format esm --dts",
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@kunpeng/core": "workspace:*",
+    "@kunpeng/agent-client": "workspace:*",
+    "@kunpeng/coordination-server": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  }
+}

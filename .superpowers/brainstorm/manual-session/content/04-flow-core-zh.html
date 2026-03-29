@@ -1,0 +1,126 @@
+<h2>Kunpeng 第 2 层：形态变化型多 Agent 流动核心</h2>
+<p class="subtitle">核心不是“选谁做 leader”，而是“系统在不同压力下切换不同工作形态”</p>
+
+<div class="section">
+  <div class="label">从任务到运行</div>
+  <div class="mockup">
+    <div class="mockup-header">任务如何进入系统</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+        <div class="placeholder">任务台输入<br>目标 / 约束 / 素材</div>
+        <div class="placeholder">Flow 模板<br>定义阶段、规则、所需能力</div>
+        <div class="placeholder">Run 创建<br>生成运行实例与初始上下文</div>
+        <div class="placeholder">工件种子<br>task / brief / assets / policy</div>
+        <div class="placeholder">事件触发<br>开始调度 claws</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">运行中的五个一等公民</div>
+  <div class="mockup">
+    <div class="mockup-header">Run 内部模型</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+        <div class="placeholder">Run<br>一次完整运行的容器</div>
+        <div class="placeholder">Artifact<br>工件与事实单元</div>
+        <div class="placeholder">Event<br>驱动调度与状态变化</div>
+        <div class="placeholder">Claw<br>执行能力与外部动作</div>
+        <div class="placeholder">Gate<br>固定治理与审批</div>
+      </div>
+      <p style="margin-top:12px;">系统的协作不是靠聊天历史维持，而是靠 Run 内的工件、事件和治理状态持续推进。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">三种形态</div>
+  <div class="split">
+    <div class="mockup">
+      <div class="mockup-header">鲲态 Kun</div>
+      <div class="mockup-body">
+        <ul>
+          <li>并发高，允许多 claw 分散探索</li>
+          <li>上下文局部化，工件先沉积再汇总</li>
+          <li>适合搜集、拆解、试探、草拟</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">鹏态 Peng</div>
+      <div class="mockup-body">
+        <ul>
+          <li>不是选 leader，而是系统整体进入汇聚形态</li>
+          <li>关键路径收缩，路由重排，上下文压缩</li>
+          <li>适合冲突解决、跨 claw 合流、发布前收敛</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">归巢 Roost</div>
+      <div class="mockup-body">
+        <ul>
+          <li>冻结结果、生成摘要、保存回放</li>
+          <li>可转入下一轮运行或供人工复用</li>
+          <li>适合交付、归档、复盘、记忆沉淀</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">形态变化真正改变什么</div>
+  <div class="mockup">
+    <div class="mockup-header">不是标签变化，而是运行策略变化</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+        <div class="placeholder">调度策略<br>并发度、优先级、是否允许分叉、是否强制汇总</div>
+        <div class="placeholder">上下文策略<br>局部上下文 or 全局压缩上下文</div>
+        <div class="placeholder">路由策略<br>更多探索路由 or 更多关键路径路由</div>
+        <div class="placeholder">治理策略<br>哪些阶段必须等待 Gate / 人工确认</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">形态引擎的输入信号</div>
+  <div class="mockup">
+    <div class="mockup-header">何时从分散态切到汇聚态</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div class="placeholder">依赖密度<br>工件之间耦合是否明显上升</div>
+        <div class="placeholder">合流压力<br>多个 claw 的结果是否需要合并</div>
+        <div class="placeholder">返工压力<br>被 Gate 打回或冲突数量是否上升</div>
+        <div class="placeholder">外部动作临近<br>是否接近发布、提交、发送等动作</div>
+      </div>
+      <p style="margin-top:12px;">形态引擎输出的不是“谁被任命”，而是“当前系统该用什么结构继续工作”。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">借鉴但不照搬</div>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>建议复用的成熟能力</h4>
+      <ul>
+        <li>借鉴 Temporal / LangGraph 的 durable execution、恢复点、重试和人工中断</li>
+        <li>借鉴 n8n 的自托管产品壳与适配器生态思路</li>
+        <li>借鉴 Dapr Agents 的事件、状态、actor/workflow、可观测边界</li>
+        <li>借鉴 AutoGen 的 layered architecture，但不采用聊天中心模型</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Kunpeng 自己必须保留的独特点</h4>
+      <ul>
+        <li>工件优先，而不是消息优先</li>
+        <li>形态变化优先，而不是 leader 推举优先</li>
+        <li>治理固定，不随系统形态变化而放松</li>
+        <li>产品层天然双面：任务台与控制台</li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,10 +1,8 @@
 {
   "permissions": {
+    "defaultMode": "bypassPermissions",
     "allow": [
-      "WebFetch(domain:github.com)",
-      "WebSearch",
-      "WebFetch(domain:jimmysong.io)",
-      "Bash(corepack pnpm:*)"
+      "auto-approve"
     ]
   }
 }

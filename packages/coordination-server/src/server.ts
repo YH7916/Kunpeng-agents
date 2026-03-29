@@ -11,12 +11,13 @@ interface Message {
 export class CoordinationServer {
   private coordinator = new KunpengCoordinator();
   private connectedAgents = new Map<string, WebSocket>();
-  private tickInterval?: NodeJS.Timeout;
+  private tickInterval: NodeJS.Timeout | undefined;
+  private wss: WebSocketServer | undefined;
 
   start(port: number): void {
-    const wss = new WebSocketServer({ port });
+    this.wss = new WebSocketServer({ port });
 
-    wss.on("connection", (ws) => {
+    this.wss.on("connection", (ws) => {
       console.log("新 Agent 连接");
 
       ws.on("message", (data) => {
@@ -90,6 +91,17 @@ export class CoordinationServer {
   stop(): void {
     if (this.tickInterval) {
       clearInterval(this.tickInterval);
+      this.tickInterval = undefined;
     }
+
+    for (const ws of this.connectedAgents.values()) {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.close();
+      }
+    }
+
+    this.connectedAgents.clear();
+    this.wss?.close();
+    this.wss = undefined;
   }
 }

@@ -19,7 +19,13 @@
     "typecheck": "corepack pnpm -r typecheck",
     "test": "corepack pnpm -r test",
     "simulate": "corepack pnpm --filter @kunpeng/simulator simulate",
-    "quickstart": "corepack pnpm --filter @kunpeng/simulator quickstart"
+    "quickstart": "corepack pnpm --filter @kunpeng/simulator quickstart",
+    "kunpeng": "tsx apps/kunpeng-cli/src/index.ts",
+    "demo:distributed": "tsx examples/distributed/run-demo.ts",
+    "demo:distributed:server": "tsx examples/distributed/start-server.ts",
+    "demo:distributed:wechat": "tsx examples/distributed/wechat-agent.ts",
+    "demo:distributed:server-agent": "tsx examples/distributed/server-agent.ts",
+    "demo:distributed:feishu": "tsx examples/distributed/feishu-agent.ts"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

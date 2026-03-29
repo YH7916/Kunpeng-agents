@@ -1,0 +1,87 @@
+<h2>Kunpeng Product Architecture</h2>
+<p class="subtitle">Recommended direction: local-first, self-hosted, open-source, dual-surface product</p>
+
+<div class="section">
+  <div class="label">Top Layer</div>
+  <div class="split">
+    <div class="mockup card" data-choice="mission-desk" onclick="toggleSelect(this)">
+      <div class="mockup-header">Mission Desk</div>
+      <div class="mockup-body">
+        <div class="mock-nav">Task Intake | Templates | Runs | Outputs</div>
+        <div class="mock-content">
+          Business users submit a mission, choose a flow, and receive artifacts, approvals, and final outputs.
+        </div>
+      </div>
+    </div>
+    <div class="mockup card" data-choice="flight-deck" onclick="toggleSelect(this)">
+      <div class="mockup-header">Flight Deck</div>
+      <div class="mockup-body">
+        <div class="mock-nav">Flock | Lead Wing | Gates | Timeline</div>
+        <div class="mock-content">
+          Operators watch agent flow, claw health, lead changes, blocked artifacts, and governance decisions.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Runtime Core</div>
+  <div class="mockup">
+    <div class="mockup-header">Kunpeng Core Runtime</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div class="placeholder">Run Manager<br>Creates runs, resumes runs, snapshots state</div>
+        <div class="placeholder">Artifact Graph<br>Stores facts, dependencies, lineage, versions</div>
+        <div class="placeholder">Event Bus<br>Dispatches artifact and gate events to workers</div>
+        <div class="placeholder">Flow Runtime<br>Schedules work, retries, timeouts, joins, forks</div>
+        <div class="placeholder">Lead Election<br>Dynamic temporary coordination under pressure</div>
+        <div class="placeholder">Governance Gates<br>Approval, safety, policy, publish checks</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Execution Edge</div>
+  <div class="mockup">
+    <div class="mockup-header">Claw / Agent Adapters</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div class="placeholder">LLM Worker</div>
+        <div class="placeholder">Browser Claw</div>
+        <div class="placeholder">Code Claw</div>
+        <div class="placeholder">Docs Claw</div>
+        <div class="placeholder">WeChat</div>
+        <div class="placeholder">Feishu</div>
+        <div class="placeholder">Git / CI</div>
+        <div class="placeholder">Custom Plugin</div>
+      </div>
+      <p style="margin-top:12px;">Adapters do not own the system. They register capability, consume artifacts, report execution, and can be replaced or migrated.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Product Thesis</div>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>Why this structure works</h4>
+      <ul>
+        <li>Preserves Kunpeng philosophy as real runtime behavior</li>
+        <li>Makes product usable for both operators and business users</li>
+        <li>Supports dynamic flow instead of fixed pipelines only</li>
+        <li>Lets real claws execute while the core remains observable</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>What this avoids</h4>
+      <ul>
+        <li>Not just a DAG editor with bird branding</li>
+        <li>Not a pure social simulation sandbox</li>
+        <li>Not free-chat swarm without governance</li>
+        <li>Not a permanent orchestrator role hardcoded from day one</li>
+      </ul>
+    </div>
+  </div>
+</div>

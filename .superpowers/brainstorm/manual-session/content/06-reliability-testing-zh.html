@@ -1,0 +1,115 @@
+<h2>Kunpeng 第 4 层：可靠性、恢复机制、人工介入与测试</h2>
+<p class="subtitle">产品不是只要会流动，还要会失败、会恢复、会解释、会验证</p>
+
+<div class="section">
+  <div class="label">Run 生命周期</div>
+  <div class="mockup">
+    <div class="mockup-header">一次运行要有明确生命周期</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;">
+        <div class="placeholder">created<br>已创建</div>
+        <div class="placeholder">running<br>运行中</div>
+        <div class="placeholder">waiting<br>等待 claw 或 Gate</div>
+        <div class="placeholder">blocked<br>被依赖或策略阻塞</div>
+        <div class="placeholder">completed<br>完成</div>
+        <div class="placeholder">failed / archived<br>失败或归档</div>
+      </div>
+      <p style="margin-top:12px;">形态是产品语义层，生命周期是运行保障层。两者不能混在一起。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Claw 可靠性机制</div>
+  <div class="mockup">
+    <div class="mockup-header">执行边缘必须可接管、可重试、可迁移</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+        <div class="placeholder">心跳与租约<br>判断 claw 是否在线、任务是否被占用</div>
+        <div class="placeholder">重试策略<br>按任务类型决定次数、退避、幂等要求</div>
+        <div class="placeholder">接管机制<br>claw 超时或断连后可迁移给其他 claw</div>
+        <div class="placeholder">死信区<br>无法自动恢复的工件进入待人工处理区</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">人工介入点</div>
+  <div class="split">
+    <div class="mockup">
+      <div class="mockup-header">任务台</div>
+      <div class="mockup-body">
+        <ul>
+          <li>补充素材或约束</li>
+          <li>对高风险动作做审批</li>
+          <li>选择继续、暂停、取消</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">控制台</div>
+      <div class="mockup-body">
+        <ul>
+          <li>重新派发某个工件</li>
+          <li>强制切换形态或冻结某段 flow</li>
+          <li>查看失败原因并人工修复</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">恢复与回放</div>
+  <div class="mockup">
+    <div class="mockup-header">不是简单日志，而是可恢复的运行快照</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div class="placeholder">Checkpoint<br>保存 Run、工件图、形态、等待点</div>
+        <div class="placeholder">Replay<br>重放工件与事件，解释系统为何这样演化</div>
+        <div class="placeholder">Resume<br>从失败点或人工中断点继续运行</div>
+      </div>
+      <p style="margin-top:12px;">这部分最适合借鉴 Temporal 和 LangGraph 的 durable execution 思路，而不是自己临时拼日志文件。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">测试策略</div>
+  <div class="mockup">
+    <div class="mockup-header">Kunpeng 需要四层验证</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div class="placeholder">单元测试<br>工件图、形态引擎、Gate 规则</div>
+        <div class="placeholder">契约测试<br>Flow 模板与 claw 接口是否一致</div>
+        <div class="placeholder">仿真测试<br>多 claw 在不同压力下是否形成正确流动</div>
+        <div class="placeholder">混沌测试<br>断连、超时、重试、接管是否可靠</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">必须坚持的不变量</div>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>系统必须始终成立</h4>
+      <ul>
+        <li>重要外部动作必须经过 Gate</li>
+        <li>工件必须可追踪来源和依赖</li>
+        <li>失败必须可解释、可重试、可转人工</li>
+        <li>Run 必须能回放并从中断点恢复</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>不能偷懒的地方</h4>
+      <ul>
+        <li>不能靠聊天记录当系统状态</li>
+        <li>不能把形态变化当纯 UI 动画</li>
+        <li>不能让某个 claw 失败后整条链路静默坏掉</li>
+        <li>不能只做 happy path demo 而不做恢复机制</li>
+      </ul>
+    </div>
+  </div>
+</div>
