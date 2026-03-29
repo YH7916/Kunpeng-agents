@@ -1,4 +1,4 @@
-import type { LeadWing } from "@kunpeng/shared";
+import type { Artifact, ArtifactEdge, LeadWing } from "@kunpeng/shared";
 
 import type { AgentCapability, RegisteredAgent } from "./agent-capability.js";
 import { DependencyGraph, type ArtifactNode } from "./dependency-graph.js";
@@ -61,10 +61,10 @@ export class KunpengCoordinator {
     this.modeCoordinator.update(modeSignals);
     const currentForm = this.modeCoordinator.getMode();
 
-    const artifacts = nodes.map(n => ({
+    const artifacts: Artifact[] = nodes.map(n => ({
       id: n.id,
-      type: n.type as any,
-      producer: n.producer as any,
+      type: "task" as Artifact["type"],
+      producer: "system" as Artifact["producer"],
       status: n.status === "pending" ? "created" : n.status === "approved" ? "approved" : "rejected",
       runId: "distributed",
       title: n.id,
@@ -73,9 +73,9 @@ export class KunpengCoordinator {
       version: 1,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    } as any));
+    }));
 
-    const edges = this.graph.getEdges().map(([from, to], i) => ({
+    const edges: ArtifactEdge[] = this.graph.getEdges().map(([from, to], i) => ({
       id: `edge_${i}`,
       runId: "distributed",
       fromArtifactId: from,

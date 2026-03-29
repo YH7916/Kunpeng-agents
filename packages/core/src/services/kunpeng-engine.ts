@@ -12,10 +12,6 @@ import { ContextManager } from "../runtime/context-manager.js";
 import { MetricsCollector } from "../observability/metrics.js";
 import { finalizeApprovedRun, finalizeRejectedRun } from "./run-finalizer.js";
 
-function readString(value: unknown, fallback: string): string {
-  return typeof value === "string" ? value : fallback;
-}
-
 function collectModeSignals(blackboard: Blackboard, runId: string): ModeSignals {
   const artifacts = blackboard.listArtifacts(runId);
   const edges = blackboard.listEdges(runId);
