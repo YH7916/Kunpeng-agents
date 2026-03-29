@@ -1,38 +1,66 @@
-# Kunpeng
+# Kunpeng Optimizer
 
 > 北冥有鱼，其名为鲲。化而为鸟，其名为鹏。
 
-**Kunpeng is an artifact-first multi-agent coordination system where leadership emerges from task pressure instead of being hardcoded up front.**
+**OpenClaw 成本优化插件 - 通过智能任务分类和模型路由降低 60-80% Token 成本**
 
-It is not an "AI company simulator" and it is not a free-chat swarm.
+## 核心特性
 
-Kunpeng focuses on two things:
+- **智能分类**: 基于任务复杂度自动分类（简单/中等/复杂）
+- **模型路由**: 自动选择最优模型（Haiku/Mini/Sonnet）
+- **成本追踪**: 实时统计成本节省
+- **MCP 集成**: 作为 MCP Server 集成到 OpenClaw
 
-- Artifacts move on a blackboard instead of agents talking endlessly.
-- A temporary lead wing appears only when dependency pressure makes stronger coordination necessary.
+## 快速开始
 
-## Why It Exists
+### 1. 安装依赖
 
-Most multi-agent projects optimize for agent roles, prompts, and handoffs.
+```bash
+pnpm install
+```
 
-Kunpeng asks a different question:
+### 2. 测试分类器
 
-> When task pressure changes, should the system itself change form?
+```bash
+node --import tsx packages/openclaw-plugin/src/cli.ts "fix typo"
+# Output: Recommended Model: claude-3-haiku-20240307, Estimated Savings: 91.7%
+```
 
-That produces three forms:
+### 3. 作为 MCP Server 使用
 
-- `Kun`: distributed sensing and exploration
-- `Peng`: temporary convergence around a lead wing
-- `Roost`: dissolution, archival, and replay
+在 OpenClaw 的 `mcp.json` 中添加：
 
-## What You Can Run Today
+```json
+{
+  "mcpServers": {
+    "kunpeng-optimizer": {
+      "command": "node",
+      "args": ["--import", "tsx", "packages/openclaw-plugin/src/server.ts"]
+    }
+  }
+}
+```
 
-The repository currently has two runnable surfaces:
+## 架构
 
-- A **narrow transformation workflow** for `idea -> brief -> spec -> critique -> launch_pack -> publish_action -> run_summary`
-- A **dynamic coordination surface** where external agents register, report artifacts, and receive coordination broadcasts
+```
+packages/
+├── core/src/optimization/     # 成本优化核心
+│   ├── task-classifier.ts     # 任务分类器
+│   ├── model-router.ts        # 模型路由器
+│   ├── cost-tracker.ts        # 成本追踪器
+│   └── cost-optimizer.ts      # 优化器整合
+└── openclaw-plugin/           # OpenClaw 插件
+    ├── src/server.ts          # MCP Server
+    ├── src/cli.ts             # CLI 工具
+    └── src/llm-client.ts      # API 客户端
+```
 
-### 1. Run The Narrow Workflow
+---
+
+## 原 Kunpeng 多 Agent 协调系统
+
+
 
 ```bash
 corepack pnpm install

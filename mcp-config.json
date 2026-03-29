@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kunpeng-optimizer": {
+      "command": "node",
+      "args": ["--import", "tsx", "packages/openclaw-plugin/src/server.ts"],
+      "env": {}
+    }
+  }
+}

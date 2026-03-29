@@ -5,6 +5,9 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "bin": {
+    "kunpeng-mcp": "./src/server.ts"
+  },
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -21,7 +24,9 @@
   },
   "dependencies": {
     "@kunpeng/core": "workspace:*",
-    "@kunpeng/shared": "workspace:*"
+    "@kunpeng/shared": "workspace:*",
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@modelcontextprotocol/sdk": "^1.0.4"
   }
 }
 

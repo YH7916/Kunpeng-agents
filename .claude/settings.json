@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:linux.do)",
+      "Skill(gsd:new-project)",
+      "Skill(gsd:new-project:*)",
+      "Bash(pnpm test:*)",
+      "Bash(node -e \":*)",
+      "Bash(pnpm build:*)",
+      "Bash(node --loader tsx src/cli.ts \"fix typo\")",
+      "Bash(node --import tsx src/cli.ts \"fix typo\")",
+      "Bash(node --import tsx src/cli.ts \"implement a complex distributed system architecture with microservices\")",
+      "Bash(node --import tsx src/cli.ts \"add a new function to handle user authentication\")",
+      "Bash(pnpm install:*)",
+      "Bash(node --import tsx src/demo.ts \"fix typo in README\")"
+    ]
+  }
+}

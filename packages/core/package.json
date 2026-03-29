@@ -13,6 +13,10 @@
     "./sqlite": {
       "types": "./src/sqlite.ts",
       "import": "./src/sqlite.ts"
+    },
+    "./optimization": {
+      "types": "./src/optimization/index.ts",
+      "import": "./src/optimization/index.ts"
     }
   },
   "files": [

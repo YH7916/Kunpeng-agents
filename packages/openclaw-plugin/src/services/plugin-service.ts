@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 
 import { buildReplay, KunpengEngine } from "@kunpeng/core";
 import { SqliteBlackboard } from "@kunpeng/core/sqlite";
+import { CostOptimizer } from "@kunpeng/core/optimization";
 import {
   approvalDecisionInputSchema,
   approvalItemSchema,
@@ -40,6 +41,7 @@ function asOptionalText(value: string | undefined): string | undefined {
 export class KunpengPluginService {
   private readonly runsDir: string;
   private readonly registryPath: string;
+  private readonly costOptimizer = new CostOptimizer();
 
   public constructor(private readonly options: KunpengPluginServiceOptions) {
     this.runsDir = join(options.dataDir, "runs");
@@ -246,7 +248,13 @@ export class KunpengPluginService {
       dataDir: this.options.dataDir,
       runCount: registry.length,
       pendingApprovals: this.listApprovals().approvals.filter((item) => item.status === "pending").length,
+      costSummary: this.costOptimizer.getSummary(),
     };
+  }
+
+  public optimizePrompt(prompt: string) {
+    const tokens = Math.ceil(prompt.length / 4);
+    return this.costOptimizer.optimize(prompt, tokens);
   }
 
   private readRegistry(): PluginRunRecord[] {
