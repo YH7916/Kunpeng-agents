@@ -3,9 +3,13 @@ import type { LeadWing } from "@kunpeng/shared";
 import { executePlannedAction } from "../execution/actors.js";
 import { LeadElectionEngine, type LeadElectionResult } from "../coordination/lead-election.js";
 import { ModeCoordinator, type ModeSignals } from "../coordination/mode-machine.js";
+import { GateManager } from "../coordination/gate-manager.js";
+import { TerminationManager, type TerminationPolicy } from "../coordination/termination.js";
 import { RoutingEngine } from "../execution/router.js";
 import { buildReplay, type ReplayPayload } from "../replay/build-replay.js";
 import { InMemoryBlackboard, type Blackboard } from "../runtime/blackboard.js";
+import { ContextManager } from "../runtime/context-manager.js";
+import { MetricsCollector } from "../observability/metrics.js";
 import { finalizeApprovedRun, finalizeRejectedRun } from "./run-finalizer.js";
 
 function readString(value: unknown, fallback: string): string {
@@ -46,6 +50,7 @@ function collectModeSignals(blackboard: Blackboard, runId: string): ModeSignals 
 export interface KunpengEngineOptions {
   blackboard?: Blackboard;
   blackboardFactory?: (() => Blackboard) | undefined;
+  terminationPolicy?: Partial<TerminationPolicy>;
 }
 
 export interface RunIdeaOptions {
@@ -56,8 +61,22 @@ export interface RunIdeaOptions {
 export class KunpengEngine {
   private readonly routingEngine = new RoutingEngine();
   private readonly leadElectionEngine = new LeadElectionEngine();
+  private readonly gateManager = new GateManager();
+  private readonly terminationManager: TerminationManager;
+  private readonly contextManager = new ContextManager();
+  private readonly metricsCollector = new MetricsCollector();
 
-  public constructor(private readonly options: KunpengEngineOptions = {}) {}
+  public constructor(private readonly options: KunpengEngineOptions = {}) {
+    this.terminationManager = new TerminationManager(options.terminationPolicy ?? {});
+  }
+
+  public getGateManager(): GateManager {
+    return this.gateManager;
+  }
+
+  public getMetrics() {
+    return this.metricsCollector.getAllClawMetrics();
+  }
 
   public runIdea(idea: string, runOptions: RunIdeaOptions = {}): ReplayPayload {
     const blackboard =
@@ -90,6 +109,9 @@ export class KunpengEngine {
       },
     });
 
+    let modeEnteredAt = new Date().toISOString();
+    let currentMode = blackboard.getRun(run.id).mode;
+
     for (let tick = 1; tick <= 40; tick += 1) {
       const signals = collectModeSignals(blackboard, run.id);
       const modeTransition = modeCoordinator.update(signals);
@@ -107,6 +129,24 @@ export class KunpengEngine {
             ...modeTransition,
           },
         });
+        currentMode = modeTransition.to;
+        modeEnteredAt = new Date().toISOString();
+      }
+
+      const events = blackboard.listEvents(run.id);
+      const termination = this.terminationManager.check(
+        run.createdAt,
+        events.length,
+        currentMode,
+        modeEnteredAt,
+      );
+
+      if (termination.shouldTerminate) {
+        blackboard.updateRun(run.id, {
+          status: "failed",
+          summary: termination.message ?? "Run terminated by policy.",
+        });
+        throw new Error(`Run terminated: ${termination.message ?? termination.reason}`);
       }
 
       const currentRun = blackboard.getRun(run.id);
@@ -152,11 +192,33 @@ export class KunpengEngine {
         },
       });
 
+      const taskStart = Date.now();
       executePlannedAction({
         blackboard,
         runId: run.id,
         action: plannedAction,
       });
+      this.metricsCollector.recordTask(plannedAction.actor, Date.now() - taskStart, true);
+
+      // Check if any gated artifact was just created/updated
+      for (const gatedType of ["publish_action", "launch_pack"] as const) {
+        const artifact = blackboard.getLatestArtifact(run.id, gatedType);
+        if (artifact && artifact.status === "approved") {
+          const existingGates = this.gateManager.listGates(run.id);
+          const alreadyGated = existingGates.some((g) => g.artifactId === artifact.id);
+          if (!alreadyGated) {
+            const gateType = this.gateManager.requiresGate(gatedType)!;
+            const gate = this.gateManager.createGate(run.id, artifact.id, gateType);
+            blackboard.recordEvent({
+              runId: run.id,
+              type: "gate.checked",
+              actor: "system",
+              artifactId: artifact.id,
+              payload: { gateId: gate.id, gateType, status: gate.status },
+            });
+          }
+        }
+      }
 
       if (runOptions.stopBeforeManualApproval) {
         const publishAction = blackboard.getLatestArtifact(run.id, "publish_action");
@@ -165,9 +227,12 @@ export class KunpengEngine {
         if (publishAction?.status === "approved" && !runSummary) {
           this.pauseForManualApproval(blackboard, run.id, publishAction.id);
 
+          const allArtifacts = blackboard.listArtifacts(run.id);
+          this.contextManager.buildWindow(allArtifacts);
+
           return buildReplay({
             run: blackboard.getRun(run.id),
-            artifacts: blackboard.listArtifacts(run.id),
+            artifacts: allArtifacts,
             edges: blackboard.listEdges(run.id),
             events: blackboard.listEvents(run.id),
           });
@@ -177,9 +242,12 @@ export class KunpengEngine {
       const runSummary = blackboard.getLatestArtifact(run.id, "run_summary");
 
       if (runSummary) {
+        const allArtifacts = blackboard.listArtifacts(run.id);
+        this.contextManager.buildWindow(allArtifacts);
+
         return buildReplay({
           run: blackboard.getRun(run.id),
-          artifacts: blackboard.listArtifacts(run.id),
+          artifacts: allArtifacts,
           edges: blackboard.listEdges(run.id),
           events: blackboard.listEvents(run.id),
         });
@@ -273,7 +341,11 @@ export class KunpengEngine {
       return;
     }
 
-    if (result.transition?.kind === "switch" && result.transition.previousLead && result.transition.nextLead) {
+    if (
+      result.transition?.kind === "switch" &&
+      result.transition.previousLead &&
+      result.transition.nextLead
+    ) {
       blackboard.recordEvent({
         runId,
         type: "lead.demoted",
