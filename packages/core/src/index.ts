@@ -15,6 +15,9 @@ export type {
   PressureSignals,
   LeadElectionResult,
   ModeSignals,
+  ShapeDirective,
+  CoordinationFocus,
+  ShapeHint,
 } from "./coordination/index.js";
 
 // Governance & reliability

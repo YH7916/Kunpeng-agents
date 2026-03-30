@@ -1,6 +1,12 @@
 import { KunpengAgentClient } from "../../../../packages/agent-client/src/index.js";
 import type { CoordinationBroadcast } from "../../../../packages/core/src/index.js";
-import { formatForm, formatAgentEvaluation, formatTimestamp } from "../utils/format.js";
+import {
+  formatAgentEvaluation,
+  formatCoordinationFocus,
+  formatCoordinationHints,
+  formatForm,
+  formatTimestamp,
+} from "../utils/format.js";
 import { blue, dim } from "../utils/colors.js";
 
 export async function watchStatus(serverUrl: string = "ws://localhost:8080"): Promise<void> {
@@ -25,20 +31,20 @@ export async function watchStatus(serverUrl: string = "ws://localhost:8080"): Pr
 
     console.log(`${dim(`[${formatTimestamp()}]`)}\n`);
     console.log(`形态: ${formatForm(broadcast.currentForm)}`);
+    console.log(formatCoordinationFocus(broadcast.leadWing));
 
-    if (broadcast.leadWing) {
-      console.log(`领翼: ${broadcast.leadWing.agentId}`);
-    } else {
-      console.log(`领翼: ${dim("无")}`);
+    const hints = formatCoordinationHints(broadcast.suggestedActions);
+    if (hints.length > 0) {
+      console.log(`\n${hints.join("\n")}`);
     }
 
-    console.log(`\nAgents:`);
+    console.log(`\n执行节点评估:`);
     if (broadcast.electionResult.evaluations.length === 0) {
-      console.log(`  ${dim("(暂无已连接的 Agent)")}`);
+      console.log(`  ${dim("(暂无已连接的执行节点)")}`);
     } else {
       for (const evaluation of broadcast.electionResult.evaluations) {
-        const isLeadWing = broadcast.leadWing?.agentId === evaluation.agentId;
-        console.log(formatAgentEvaluation(evaluation, isLeadWing));
+        const isCoordinationFocus = broadcast.leadWing?.agentId === evaluation.agentId;
+        console.log(formatAgentEvaluation(evaluation, isCoordinationFocus));
       }
     }
   });

@@ -1,6 +1,6 @@
 import { KunpengAgentClient } from "../../../../packages/agent-client/src/index.js";
 import type { CoordinationBroadcast } from "../../../../packages/core/src/index.js";
-import { formatForm, formatAgentEvaluation } from "../utils/format.js";
+import { formatCoordinationFocus, formatCoordinationHints, formatForm } from "../utils/format.js";
 import { blue, dim } from "../utils/colors.js";
 
 export async function showStatus(serverUrl: string = "ws://localhost:8080"): Promise<void> {
@@ -23,18 +23,15 @@ export async function showStatus(serverUrl: string = "ws://localhost:8080"): Pro
       clearTimeout(timeout);
 
       console.log(`形态: ${formatForm(broadcast.currentForm)}`);
+      console.log(formatCoordinationFocus(broadcast.leadWing));
+      console.log(`已连接执行节点: ${broadcast.electionResult.evaluations.length}`);
 
-      if (broadcast.leadWing) {
-        console.log(`领翼: ${broadcast.leadWing.agentId}`);
-        console.log(`  └─ 得分: ${broadcast.leadWing.score.toFixed(1)}`);
-        if (broadcast.leadWing.reasons.length > 0) {
-          console.log(`  └─ 原因: ${broadcast.leadWing.reasons.join(", ")}`);
-        }
+      const hints = formatCoordinationHints(broadcast.suggestedActions);
+      if (hints.length > 0) {
+        console.log(`\n${hints.join("\n")}`);
       } else {
-        console.log(`领翼: ${dim("无")}`);
+        console.log(`\n${dim("当前没有额外协调提示")}`);
       }
-
-      console.log(`\n已连接 Agents: ${broadcast.electionResult.evaluations.length}`);
 
       client.disconnect();
       resolve();

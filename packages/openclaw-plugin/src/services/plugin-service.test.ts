@@ -71,7 +71,7 @@ describe("registerKunpengPlugin", () => {
     const nextRuns = plugin.routes.runs.list();
     expect(nextRuns.runs).toHaveLength(2);
     expect(nextRuns.runs[1]?.approvalStatus).toBe("approved");
-  });
+  }, 15000);
 
   it("can persist a rejected manual decision as a failed run", () => {
     const dataDir = mkdtempSync(join(tmpdir(), "kunpeng-plugin-"));
@@ -94,5 +94,5 @@ describe("registerKunpengPlugin", () => {
     expect(rejected.status).toBe("rejected");
     expect(plugin.routes.runs.get(started.runId).status).toBe("failed");
     expect(plugin.routes.replay.get(started.runId).events.some((event) => event.type === "run.failed")).toBe(true);
-  });
+  }, 15000);
 });

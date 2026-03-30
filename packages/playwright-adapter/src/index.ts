@@ -5,6 +5,8 @@ export interface PublishDraftInput {
   bodySelector?: string | undefined;
   destinationUrl: string;
   prefillStrategy: "dom-selectors" | "query-params";
+  queryDefaults?: Record<string, string> | undefined;
+  queryParams?: { title: string; body: string; runId?: string | undefined } | undefined;
   runId: string;
   runIdSelector?: string | undefined;
   targetLabel: string;
@@ -27,6 +29,35 @@ export interface PlaywrightPublishAdapterOptions {
 export class PlaywrightPublishAdapter {
   public constructor(private readonly options: PlaywrightPublishAdapterOptions = {}) {}
 
+  private resolveQueryPrefillUrl(input: PublishDraftInput): string {
+    if (input.prefillStrategy !== "query-params") {
+      return input.destinationUrl;
+    }
+
+    if (!input.queryParams) {
+      throw new Error("Query param prefill requires queryParams.");
+    }
+
+    const url = new URL(input.destinationUrl);
+
+    for (const [key, value] of Object.entries(input.queryDefaults ?? {})) {
+      if (key.length === 0 || typeof value !== "string" || value.length === 0) {
+        continue;
+      }
+
+      url.searchParams.set(key, value);
+    }
+
+    url.searchParams.set(input.queryParams.title, input.title);
+    url.searchParams.set(input.queryParams.body, input.body);
+
+    if (input.queryParams.runId && input.runId.length > 0) {
+      url.searchParams.set(input.queryParams.runId, input.runId);
+    }
+
+    return url.toString();
+  }
+
   public async openDraft(input: PublishDraftInput): Promise<PublishDraftResult> {
     const browser = await chromium.launch({
       headless: this.options.headless ?? false,
@@ -35,7 +66,9 @@ export class PlaywrightPublishAdapter {
     const page = await browser.newPage();
 
     try {
-      await page.goto(input.destinationUrl, {
+      const destinationUrl = this.resolveQueryPrefillUrl(input);
+
+      await page.goto(destinationUrl, {
         waitUntil: "domcontentloaded",
       });
 
@@ -52,13 +85,15 @@ export class PlaywrightPublishAdapter {
         }
       }
 
+      const filledFields =
+        input.prefillStrategy === "dom-selectors"
+          ? ["title", "body", ...(input.runIdSelector ? ["runId"] : [])]
+          : ["title", "body", ...(input.queryParams?.runId ? ["runId"] : [])];
+
       if (this.options.keepOpen ?? !this.options.headless) {
         return {
-          destinationUrl: input.destinationUrl,
-          filledFields:
-            input.prefillStrategy === "dom-selectors"
-              ? ["title", "body", ...(input.runIdSelector ? ["runId"] : [])]
-              : ["title", "body"],
+          destinationUrl,
+          filledFields,
           status: "opened",
         };
       }
@@ -66,11 +101,8 @@ export class PlaywrightPublishAdapter {
       await browser.close();
 
       return {
-        destinationUrl: input.destinationUrl,
-        filledFields:
-          input.prefillStrategy === "dom-selectors"
-            ? ["title", "body", ...(input.runIdSelector ? ["runId"] : [])]
-            : ["title", "body"],
+        destinationUrl,
+        filledFields,
         status: "opened",
       };
     } catch (error) {

@@ -10,6 +10,7 @@ export const EVENT_TYPES = [
   "artifact.approved",
   "artifact.rejected",
   "mode.changed",
+  "shape.updated",
   "lead.promoted",
   "lead.demoted",
   "gate.checked",

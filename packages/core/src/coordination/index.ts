@@ -4,6 +4,8 @@ export type { AgentCapability, RegisteredAgent } from "./agent-capability.js";
 export type { ArtifactNode } from "./dependency-graph.js";
 export type { LeadElectionResult, LeadElectionInput, LeadTransition } from "./lead-election.js";
 export type { ModeSignals, ModeTransitionResult } from "./mode-machine.js";
+export { ShapeEngine } from "./shape-engine.js";
+export type { CoordinationFocus, ShapeDirective, ShapeEngineInput, ShapeHint } from "./shape-engine.js";
 export { GateManager } from "./gate-manager.js";
 export type { Gate, GateType, GateStatus } from "./gate-manager.js";
 export { IdempotencyRegistry, DEFAULT_RETRY_POLICY } from "./idempotency.js";

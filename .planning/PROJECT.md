@@ -1,69 +1,53 @@
-# Kunpeng Optimizer for OpenClaw
+# Kunpeng
 
-## 项目概述
+## What This Is
 
-**产品名称**: Kunpeng Optimizer
+Kunpeng is an artifact-first multi-agent runtime prototype with:
 
-**一句话定位**: OpenClaw 的智能优化插件，通过 Kun/Peng/Roost 三态协调和 Lead Wing 机制展示多 Agent 创新
+- form transitions across `Kun -> Peng -> Roost`
+- governance gates and replayable runs
+- external claw / bridge integration surfaces
+- a publish-oriented dashboard and demo surface
+- an optional MCP optimization plugin for claw-style runtimes
 
-**目标用户**: OpenClaw 个人用户和开源社区贡献者
+The repository is not just an optimizer plugin anymore. The active milestone should track the runtime kernel, integration surfaces, publish flow, and release hardening as one coherent project.
 
-**核心价值**: 展示多 Agent 协调的创新性，同时实现成本优化
+## Core Value
 
-## 项目目标
+Kunpeng aims to make multi-agent coordination:
 
-### 主要目标
-1. 展示 Kun/Peng/Roost 三态模型的实际应用
-2. 展示 Lead Wing 动态选举机制
-3. 实现可验证的成本节省（目标 60%+）
-4. 获得 GitHub Stars 和社区认可
+- visible, so users can see when and why the system changes form
+- governed, so review authority stays explicit even when coordination emerges
+- replayable, so artifacts, events, and approval paths can be inspected after the run
+- adaptable, so external runtimes can connect through shared capability contracts
 
-### 非目标
-- 不做商业化 SaaS
-- 不做通用的 AI 工具优化器
-- 不追求功能完整性，追求创新展示
+## Requirements
 
-## 技术方向
+### Functional Requirements
 
-### 核心创新点
-1. **Kun/Peng/Roost 三态**: 根据任务压力动态切换
-2. **Lead Wing 选举**: 基于依赖图的动态协调中心
-3. **可视化**: 实时展示协调过程
+1. Provide a replayable runtime kernel with artifact, event, and gate handling.
+2. Support dynamic coordination signals and distributed control surfaces.
+3. Support publish-target flows, manual approval, and replay inspection.
+4. Expose a runnable dashboard/demo entrypoint for showcasing the system.
+5. Keep the MCP optimization plugin working as an optional integration surface.
 
-### 复用现有代码
-- ✅ `packages/core/src/coordination/` - 协调引擎
-- ✅ `packages/core/src/execution/` - 执行层
-- ✅ `packages/core/src/observability/` - 可观测性
+### Quality Requirements
 
-### 需要新增
-- 📝 成本优化层
-- 📝 OpenClaw 集成
-- 📝 可视化展示
+1. Core workspace commands must pass: `typecheck`, `build`, and `test`.
+2. `.planning` must remain healthy enough for GSD workflow navigation.
+3. Documentation and runnable commands must stay aligned.
+4. Behavior changes in publish flows must be covered by automated tests.
 
-## 时间规划
+## Non-Goals
 
-**总时长**: 4-6 周
+- Building a full commercial SaaS product shell
+- Supporting every external runtime or provider in this milestone
+- Converting all legacy planning notes into full historical GSD artifacts
+- Solving every product-positioning question in one planning pass
 
-**Week 1**: 深度研究（OpenClaw 架构、现有方案）
-**Week 2-3**: 核心功能实现
-**Week 4**: 可视化和文档
-**Week 5-6**: 测试、优化、发布
+## Success Criteria
 
-## 成功指标
-
-### MVP 阶段
-- [ ] 成功集成 OpenClaw
-- [ ] 三态切换可视化
-- [ ] 成本节省 > 40%
-
-### 发布阶段
-- [ ] 100+ GitHub Stars
-- [ ] 10+ Issues/PRs
-- [ ] 技术社区讨论
-
-## 研究重点
-
-1. OpenClaw 的请求拦截机制
-2. 现有的成本优化方案
-3. 多 Agent 协调的最佳实践
-4. 可视化展示方案
+- GSD health checks can discover project state without missing core files.
+- The repo retains a clean runnable path for demo and verification.
+- Publish prefill paths behave consistently for both selector and query-param targets.
+- The roadmap reflects the current repository surface instead of an outdated plugin-only concept.

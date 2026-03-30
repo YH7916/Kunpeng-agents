@@ -1,4 +1,4 @@
-# Kunpeng Optimizer 使用指南
+# Kunpeng OpenClaw Plugin 使用指南
 
 ## 功能说明
 

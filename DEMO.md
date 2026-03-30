@@ -9,7 +9,7 @@ corepack pnpm install
 # Run the interactive demo
 corepack pnpm dashboard:demo
 
-# Open http://localhost:3000
+# Open http://127.0.0.1:3000
 ```
 
 ## What You'll See

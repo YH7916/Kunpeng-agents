@@ -2,6 +2,8 @@ export * from "./constants/agents.js";
 export * from "./constants/artifacts.js";
 export * from "./constants/publish-targets.js";
 export * from "./contracts/approval-api.js";
+export * from "./contracts/claw-adapter.js";
+export * from "./contracts/coordination-feed.js";
 export * from "./contracts/plugin-api.js";
 export * from "./schemas/artifact.js";
 export * from "./schemas/event.js";

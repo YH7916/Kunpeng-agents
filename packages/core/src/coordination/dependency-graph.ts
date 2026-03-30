@@ -4,6 +4,7 @@ export interface ArtifactNode {
   producer: string;
   dependencies: string[];
   status: "pending" | "approved" | "rejected";
+  payload?: Record<string, unknown>;
 }
 
 export class DependencyGraph {

@@ -1,9 +1,7 @@
-import type { LeadWing } from "@kunpeng/shared";
-
 import { executePlannedAction } from "../execution/actors.js";
-import { LeadElectionEngine, type LeadElectionResult } from "../coordination/lead-election.js";
 import { ModeCoordinator, type ModeSignals } from "../coordination/mode-machine.js";
 import { GateManager } from "../coordination/gate-manager.js";
+import { ShapeEngine } from "../coordination/shape-engine.js";
 import { TerminationManager, type TerminationPolicy } from "../coordination/termination.js";
 import { RoutingEngine } from "../execution/router.js";
 import { buildReplay, type ReplayPayload } from "../replay/build-replay.js";
@@ -56,7 +54,7 @@ export interface RunIdeaOptions {
 
 export class KunpengEngine {
   private readonly routingEngine = new RoutingEngine();
-  private readonly leadElectionEngine = new LeadElectionEngine();
+  private readonly shapeEngine = new ShapeEngine();
   private readonly gateManager = new GateManager();
   private readonly terminationManager: TerminationManager;
   private readonly contextManager = new ContextManager();
@@ -107,6 +105,7 @@ export class KunpengEngine {
 
     let modeEnteredAt = new Date().toISOString();
     let currentMode = blackboard.getRun(run.id).mode;
+    let lastShapeSignature = "";
 
     for (let tick = 1; tick <= 40; tick += 1) {
       const signals = collectModeSignals(blackboard, run.id);
@@ -146,25 +145,48 @@ export class KunpengEngine {
       }
 
       const currentRun = blackboard.getRun(run.id);
-      const leadResult = this.leadElectionEngine.evaluate({
+      const artifacts = blackboard.listArtifacts(run.id);
+      const edges = blackboard.listEdges(run.id);
+      const shapeDirective = this.shapeEngine.evaluate({
         mode: currentRun.mode,
-        artifacts: blackboard.listArtifacts(run.id),
-        edges: blackboard.listEdges(run.id),
-        activeLeadWing: currentRun.activeLeadWing,
-        tick,
-        reworkOpen: signals.reworkOpen,
-        externalActionPending: signals.externalActionPending,
+        artifacts,
+        edges,
+        signals,
       });
 
-      this.applyLeadElection(blackboard, run.id, leadResult);
+      const shapeSignature = JSON.stringify({
+        mode: shapeDirective.mode,
+        priority: shapeDirective.priority,
+        preferredActor: shapeDirective.preferredActor,
+        focus: shapeDirective.focus,
+      });
+
+      if (shapeSignature !== lastShapeSignature) {
+        blackboard.recordEvent({
+          runId: run.id,
+          type: "shape.updated",
+          actor: "system",
+          payload: {
+            mode: shapeDirective.mode,
+            priority: shapeDirective.priority,
+            preferredActor: shapeDirective.preferredActor,
+            contextPolicy: shapeDirective.contextPolicy,
+            focusKind: shapeDirective.focus?.kind,
+            focusTarget: shapeDirective.focus?.target,
+            focusReason: shapeDirective.focus?.reason,
+            hintCount: shapeDirective.hints.length,
+          },
+        });
+        lastShapeSignature = shapeSignature;
+      }
 
       const freshRun = blackboard.getRun(run.id);
       const plannedAction = this.routingEngine.planNextAction({
         run: freshRun,
-        artifacts: blackboard.listArtifacts(run.id),
+        artifacts,
         events: blackboard.listEvents(run.id),
         scoutNotes: blackboard.getScoutNotes(run.id),
-        activeLeadWing: freshRun.activeLeadWing,
+        shapeDirective,
       });
 
       if (!plannedAction) {
@@ -183,8 +205,10 @@ export class KunpengEngine {
         payload: {
           kind: plannedAction.kind,
           reason: plannedAction.reason,
-          chosenByLead: plannedAction.chosenByLead,
-          leadActor: freshRun.activeLeadWing?.agentId,
+          shapedByForm: plannedAction.shapedByForm,
+          form: plannedAction.form,
+          preferredActor: shapeDirective.preferredActor,
+          focusTarget: shapeDirective.focus?.target,
         },
       });
 
@@ -306,106 +330,6 @@ export class KunpengEngine {
       artifacts: blackboard.listArtifacts(runId),
       edges: blackboard.listEdges(runId),
       events: blackboard.listEvents(runId),
-    });
-  }
-
-  private applyLeadElection(
-    blackboard: Blackboard,
-    runId: string,
-    result: LeadElectionResult,
-  ): void {
-    const currentRun = blackboard.getRun(runId);
-
-    if (result.transition?.kind === "demote" && result.transition.previousLead) {
-      blackboard.recordEvent({
-        runId,
-        type: "lead.demoted",
-        actor: "system",
-        payload: {
-          agentId: result.transition.previousLead.agentId,
-          reason: result.transition.reason,
-        },
-      });
-      blackboard.updateRun(runId, {
-        activeLeadWing: null,
-      });
-      return;
-    }
-
-    if (result.transition?.kind === "promote" && result.transition.nextLead) {
-      this.promoteLead(blackboard, runId, result.transition.nextLead, result.transition.reason);
-      return;
-    }
-
-    if (
-      result.transition?.kind === "switch" &&
-      result.transition.previousLead &&
-      result.transition.nextLead
-    ) {
-      blackboard.recordEvent({
-        runId,
-        type: "lead.demoted",
-        actor: "system",
-        payload: {
-          agentId: result.transition.previousLead.agentId,
-          reason: "A better-scoring lead candidate displaced the current lead.",
-        },
-      });
-      this.promoteLead(blackboard, runId, result.transition.nextLead, result.transition.reason);
-      return;
-    }
-
-    if (
-      result.nextLead &&
-      currentRun.activeLeadWing &&
-      result.nextLead.agentId === currentRun.activeLeadWing.agentId
-    ) {
-      blackboard.updateRun(runId, {
-        activeLeadWing: result.nextLead,
-      });
-    }
-  }
-
-  private promoteLead(
-    blackboard: Blackboard,
-    runId: string,
-    leadWing: LeadWing,
-    reason: string,
-  ): void {
-    blackboard.updateRun(runId, {
-      activeLeadWing: leadWing,
-    });
-    blackboard.recordEvent({
-      runId,
-      type: "lead.promoted",
-      actor: "system",
-      payload: {
-        agentId: leadWing.agentId,
-        score: leadWing.score,
-        reasons: leadWing.reasons,
-        reason,
-      },
-    });
-  }
-
-  private demoteLeadIfPresent(blackboard: Blackboard, runId: string, reason: string): void {
-    const run = blackboard.getRun(runId);
-
-    if (!run.activeLeadWing) {
-      return;
-    }
-
-    blackboard.recordEvent({
-      runId,
-      type: "lead.demoted",
-      actor: "system",
-      payload: {
-        agentId: run.activeLeadWing.agentId,
-        reason,
-      },
-    });
-    blackboard.updateRun(runId, {
-      activeLeadWing: null,
     });
   }
 

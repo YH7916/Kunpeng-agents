@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
     "target": "ES2023",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
@@ -11,6 +12,12 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    "paths": {
+      "@kunpeng/core": ["packages/core/src/index.ts"],
+      "@kunpeng/core/sqlite": ["packages/core/src/sqlite.ts"],
+      "@kunpeng/core/optimization": ["packages/core/src/optimization/index.ts"],
+      "@kunpeng/shared": ["packages/shared/src/index.ts"]
+    },
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,

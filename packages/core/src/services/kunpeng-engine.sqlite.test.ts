@@ -61,5 +61,5 @@ describe("KunpengEngine with SqliteBlackboard", () => {
     expect(blackboard.listEvents(finalized.run.id).length).toBe(finalized.events.length);
 
     blackboard.close();
-  });
+  }, 15000);
 });

@@ -16,7 +16,8 @@ describe("KunpengEngine", () => {
     expect(replay.modeJourney).toContain("peng");
     expect(replay.modeJourney.at(-1)).toBe("roost");
     expect(replay.artifacts.some((artifact) => artifact.type === "run_summary")).toBe(true);
-    expect(replay.leadHistory.length).toBeGreaterThan(0);
+    expect(replay.events.some((event) => event.type === "shape.updated")).toBe(true);
+    expect(replay.events.some((event) => event.type === "lead.promoted")).toBe(false);
   });
 
   it("can pause before manual approval and finalize after a decision", () => {

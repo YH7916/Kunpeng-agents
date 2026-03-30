@@ -2,7 +2,7 @@
  * MCP Server for OpenClaw integration
  */
 
-import { CostOptimizer } from '@kunpeng/core/optimization';
+import { CostOptimizer } from "@kunpeng/core/optimization";
 
 interface MCPRequest {
   method: string;
@@ -20,25 +20,30 @@ interface MCPResponse {
   };
 }
 
+export function createOptimizeModelResponse(
+  optimizer: CostOptimizer,
+  prompt: string,
+  model?: string,
+): MCPResponse {
+  const estimatedTokens = Math.ceil(prompt.length / 4);
+  const result = optimizer.optimize(prompt, estimatedTokens);
+
+  return {
+    model: result.model,
+    metadata: {
+      ...(model ? { originalModel: model } : {}),
+      estimatedSavings: result.estimatedSavings,
+    },
+  };
+}
+
 export class KunpengMCPServer {
   private optimizer = new CostOptimizer();
 
   async handleRequest(request: MCPRequest): Promise<MCPResponse> {
     const { prompt, model } = request.params;
 
-    // Estimate tokens (rough: 1 token ≈ 4 chars)
-    const estimatedTokens = Math.ceil(prompt.length / 4);
-
-    // Optimize
-    const result = this.optimizer.optimize(prompt, estimatedTokens);
-
-    return {
-      model: result.model,
-      metadata: {
-        originalModel: model,
-        estimatedSavings: result.estimatedSavings
-      }
-    };
+    return createOptimizeModelResponse(this.optimizer, prompt, model);
   }
 
   getSummary() {

@@ -3,66 +3,60 @@
  * Kunpeng MCP Server - OpenClaw 成本优化插件
  */
 
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { CostOptimizer } from '@kunpeng/core/optimization';
+import { fileURLToPath } from "node:url";
 
-const optimizer = new CostOptimizer();
+import { z } from "zod";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { CostOptimizer } from "@kunpeng/core/optimization";
 
-const server = new Server(
-  {
-    name: 'kunpeng-optimizer',
-    version: '0.1.0',
-  },
-  {
-    capabilities: {
-      tools: {},
-    },
-  }
-);
+import { createOptimizeModelResponse } from "./mcp-server.js";
 
-server.setRequestHandler('tools/list', async () => ({
-  tools: [
+export function createOptimizerMcpServer(optimizer = new CostOptimizer()) {
+  const server = new McpServer({
+    name: "kunpeng-optimizer",
+    version: "0.1.0",
+  });
+
+  server.registerTool(
+    "optimize_model",
     {
-      name: 'optimize_model',
-      description: 'Optimize model selection based on task complexity',
+      description: "Optimize model selection based on task complexity",
       inputSchema: {
-        type: 'object',
-        properties: {
-          prompt: { type: 'string', description: 'The task prompt' }
-        },
-        required: ['prompt']
-      }
+        prompt: z.string().min(1).describe("The task prompt"),
+      },
     },
+    async ({ prompt }) => {
+      const response = createOptimizeModelResponse(optimizer, prompt);
+      return {
+        content: [{ type: "text", text: JSON.stringify(response, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    "get_cost_summary",
     {
-      name: 'get_cost_summary',
-      description: 'Get cost optimization summary',
-      inputSchema: { type: 'object', properties: {} }
-    }
-  ]
-}));
+      description: "Get cost optimization summary",
+      inputSchema: {},
+    },
+    async () => {
+      const summary = optimizer.getSummary();
+      return {
+        content: [{ type: "text", text: JSON.stringify(summary, null, 2) }],
+      };
+    },
+  );
 
-server.setRequestHandler('tools/call', async (request) => {
-  const { name, arguments: args } = request.params;
+  return server;
+}
 
-  if (name === 'optimize_model') {
-    const { prompt } = args as { prompt: string };
-    const tokens = Math.ceil(prompt.length / 4);
-    const result = optimizer.optimize(prompt, tokens);
-    return {
-      content: [{ type: 'text', text: JSON.stringify(result, null, 2) }]
-    };
-  }
+export async function startOptimizerMcpServer(): Promise<void> {
+  const transport = new StdioServerTransport();
+  const server = createOptimizerMcpServer();
+  await server.connect(transport);
+}
 
-  if (name === 'get_cost_summary') {
-    const summary = optimizer.getSummary();
-    return {
-      content: [{ type: 'text', text: JSON.stringify(summary, null, 2) }]
-    };
-  }
-
-  throw new Error(`Unknown tool: ${name}`);
-});
-
-const transport = new StdioServerTransport();
-await server.connect(transport);
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  await startOptimizerMcpServer();
+}

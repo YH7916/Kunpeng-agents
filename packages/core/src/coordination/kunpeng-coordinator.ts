@@ -4,19 +4,18 @@ import type { AgentCapability, RegisteredAgent } from "./agent-capability.js";
 import { DependencyGraph, type ArtifactNode } from "./dependency-graph.js";
 import { LeadElectionEngine, type LeadElectionResult } from "./lead-election.js";
 import { ModeCoordinator, type ModeSignals } from "./mode-machine.js";
+import { ShapeEngine, type CoordinationFocus, type ShapeDirective, type ShapeHint } from "./shape-engine.js";
 
 export interface CoordinationBroadcast {
   currentForm: "kun" | "peng" | "roost";
   leadWing?: LeadWing | undefined;
+  coordinationFocus?: CoordinationFocus;
+  shapeDirective: ShapeDirective;
   electionResult: LeadElectionResult;
   suggestedActions: SuggestedAction[];
 }
 
-export interface SuggestedAction {
-  agentId: string;
-  action: string;
-  priority: number;
-}
+export type SuggestedAction = ShapeHint;
 
 export interface PressureSignals {
   reworkOpen: number;
@@ -28,6 +27,7 @@ export class KunpengCoordinator {
   private graph = new DependencyGraph();
   private modeCoordinator = new ModeCoordinator();
   private leadElectionEngine = new LeadElectionEngine();
+  private shapeEngine = new ShapeEngine();
   private tickCount = 0;
 
   registerAgent(capability: AgentCapability): void {
@@ -43,6 +43,10 @@ export class KunpengCoordinator {
 
   addArtifact(artifact: ArtifactNode): void {
     this.graph.addArtifact(artifact);
+  }
+
+  getArtifactNodes(): ArtifactNode[] {
+    return this.graph.getNodes();
   }
 
   tick(pressure: PressureSignals): CoordinationBroadcast {
@@ -93,11 +97,20 @@ export class KunpengCoordinator {
       externalActionPending: pressure.externalActionPending,
     });
 
+    const shapeDirective = this.shapeEngine.evaluate({
+      mode: currentForm,
+      artifacts,
+      edges,
+      signals: modeSignals,
+    });
+
     return {
       currentForm,
-      leadWing: electionResult.nextLead ?? undefined,
+      shapeDirective,
       electionResult,
-      suggestedActions: this.buildSuggestedActions(electionResult),
+      suggestedActions: shapeDirective.hints,
+      ...(electionResult.nextLead ? { leadWing: electionResult.nextLead } : {}),
+      ...(shapeDirective.focus ? { coordinationFocus: shapeDirective.focus } : {}),
     };
   }
 
@@ -107,16 +120,5 @@ export class KunpengCoordinator {
     return this.graph.getEdges().filter(([from, to]) => {
       return producerById.get(from) !== producerById.get(to);
     }).length;
-  }
-
-  private buildSuggestedActions(result: LeadElectionResult): SuggestedAction[] {
-    return result.evaluations
-      .filter(e => e.score > 0)
-      .slice(0, 3)
-      .map(e => ({
-        agentId: e.agentId,
-        action: "continue",
-        priority: e.score,
-      }));
   }
 }

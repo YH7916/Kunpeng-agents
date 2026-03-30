@@ -36,6 +36,8 @@ function summarizeEvent(event: SystemEvent): string {
       return `${asString(event.payload.artifactType) ?? "artifact"} 被打回。`;
     case "mode.changed":
       return `${asString(event.payload.from)} -> ${asString(event.payload.to)}。`;
+    case "shape.updated":
+      return `系统协调策略已切换到 ${asString(event.payload.priority) ?? "unknown"}。`;
     case "lead.promoted":
       return `${asString(event.payload.agentId)} 成为领翼。`;
     case "lead.demoted":

@@ -24,6 +24,18 @@ importers:
         specifier: ^3.2.4
         version: 3.2.4(@types/node@25.5.0)(tsx@4.21.0)
 
+  apps/dashboard:
+    devDependencies:
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.3
+      vite:
+        specifier: ^7.3.1
+        version: 7.3.1(@types/node@25.5.0)(tsx@4.21.0)
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.4(@types/node@25.5.0)(tsx@4.21.0)
+
   apps/kunpeng-cli:
     dependencies:
       '@kunpeng/agent-client':
@@ -45,6 +57,9 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.4(@types/node@25.5.0)(tsx@4.21.0)
 
   apps/simulator:
     dependencies:
@@ -60,6 +75,9 @@ importers:
       '@kunpeng/core':
         specifier: workspace:*
         version: link:../core
+      '@kunpeng/shared':
+        specifier: workspace:*
+        version: link:../shared
       ws:
         specifier: ^8.18.0
         version: 8.20.0
@@ -67,6 +85,9 @@ importers:
       '@types/ws':
         specifier: ^8.5.13
         version: 8.18.1
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.4(@types/node@25.5.0)(tsx@4.21.0)
 
   packages/coordination-server:
     dependencies:
@@ -80,6 +101,9 @@ importers:
       '@types/ws':
         specifier: ^8.5.13
         version: 8.18.1
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.4(@types/node@25.5.0)(tsx@4.21.0)
 
   packages/core:
     dependencies:
@@ -101,6 +125,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.0.4
         version: 1.28.0(zod@3.25.76)
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
 
   packages/playwright-adapter:
     dependencies:

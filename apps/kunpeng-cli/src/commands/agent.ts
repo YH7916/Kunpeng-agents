@@ -4,7 +4,7 @@ import { formatAgentEvaluation } from "../utils/format.js";
 import { blue } from "../utils/colors.js";
 
 export async function listAgents(serverUrl: string = "ws://localhost:8080"): Promise<void> {
-  console.log(`${blue("已连接的 Agents:")}\n`);
+  console.log(`${blue("已连接的执行节点:")}\n`);
 
   const client = new KunpengAgentClient(serverUrl, {
     id: "cli-agent-list",
@@ -23,11 +23,11 @@ export async function listAgents(serverUrl: string = "ws://localhost:8080"): Pro
       clearTimeout(timeout);
 
       if (broadcast.electionResult.evaluations.length === 0) {
-        console.log("  (暂无已连接的 Agent)");
+        console.log("  (暂无已连接的执行节点)");
       } else {
         for (const evaluation of broadcast.electionResult.evaluations) {
-          const isLeadWing = broadcast.leadWing?.agentId === evaluation.agentId;
-          console.log(formatAgentEvaluation(evaluation, isLeadWing));
+          const isCoordinationFocus = broadcast.leadWing?.agentId === evaluation.agentId;
+          console.log(formatAgentEvaluation(evaluation, isCoordinationFocus));
         }
       }
 

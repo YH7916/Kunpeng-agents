@@ -1,45 +1,25 @@
-# Kunpeng Optimizer 路线图
+# Kunpeng Roadmap
 
-## Phase 1: 研究阶段 (Week 1)
+## Phase 1: Runtime Kernel
 
-**目标**: 深入理解 OpenClaw 和现有方案
+**Goal**: Stabilize the artifact-first runtime, form transitions, replay model, and governance semantics.
 
-**任务**:
-1. 研究 OpenClaw 架构和请求流程
-2. 分析现有的成本优化方案
-3. 确定技术方案和集成点
+**Directory**: `01-runtime-kernel`
 
-**交付**: 研究文档
+## Phase 2: Bridges And Distributed Control
 
-## Phase 2: 核心实现 (Week 2-3)
+**Goal**: Strengthen external claw integration, bridge adapters, and distributed coordination signaling.
 
-**目标**: 实现基础功能
+**Directory**: `02-bridges-and-distributed-control`
 
-**任务**:
-1. 成本优化层（任务分类、模型路由、成本追踪）
-2. 集成到现有 Coordinator
-3. OpenClaw 集成
+## Phase 3: Publish And Visibility
 
-**交付**: 可运行的原型
+**Goal**: Improve dashboard visibility, publish-target flows, replay inspection, and demo readiness.
 
-## Phase 3: 可视化 (Week 4)
+**Directory**: `03-publish-and-visibility`
 
-**目标**: 展示创新点
+## Phase 4: Release Hardening
 
-**任务**:
-1. 三态切换可视化
-2. Lead Wing 展示
-3. 成本对比展示
+**Goal**: Align docs, testing, packaging, and release polish so the repo is easier to verify and share.
 
-**交付**: Demo 视频
-
-## Phase 4: 发布 (Week 5-6)
-
-**目标**: 社区发布
-
-**任务**:
-1. 文档完善
-2. 测试优化
-3. 社区推广
-
-**交付**: GitHub 发布
+**Directory**: `04-release-hardening`
